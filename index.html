@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Training — Functional Training Web App</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121215;
+      --card-2: #18181d;
+      --border: #27272a;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* AUTH */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.12), transparent 55%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.65);
+    }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: var(--yellow); color: #09090b;
+      font-weight: 900; font-size: 24px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.4);
+    }
+    .auth-title { text-align: center; font-size: 22px; font-weight: 900; color: var(--yellow); letter-spacing: 0.6px; }
+    .auth-sub { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; margin-bottom: 22px; }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card-2); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--yellow); color: #09090b; }
+
+    /* APP SHELL */
+    .app-shell {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 48px;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--yellow); color: #09090b;
+      font-weight: 900; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+    .brand h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.6px; color: var(--yellow); }
+    .brand span { font-size: 12px; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 1.2px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .role-switch {
+      display: flex; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px;
+    }
+    .role-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 800; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    }
+    .role-btn.active { background: var(--yellow); color: #09090b; }
+
+    main { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+
+    .web-grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
+    .web-grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .web-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+
+    @media (max-width: 960px) {
+      .web-grid-2, .web-grid-equal, .web-grid-3 { grid-template-columns: 1fr; }
+      header, main { padding-left: 16px; padding-right: 16px; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.15); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.35);
+      white-space: nowrap;
+    }
+    .badge.green { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .badge.red { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .btn-yellow { background: var(--yellow); color: #09090b; }
+    .btn-yellow:hover { background: var(--yellow-dark); }
+    .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--yellow); color: var(--yellow); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+
+    label.field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 14px;
+      margin-top: 6px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--yellow); }
+
+    .sub-tabs { display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .sub-tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 11px 22px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .sub-tab:hover { border-color: #3f3f46; color: var(--text); }
+    .sub-tab.active { border-color: var(--yellow); color: var(--yellow); background: rgba(250, 204, 21, 0.1); }
+
+    /* Playlist del Viernes */
+    .genre-option {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 12px; margin-bottom: 8px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .genre-option:hover { border-color: var(--yellow); }
+    .genre-option.voted { border-color: var(--yellow); background: rgba(250, 204, 21, 0.12); }
+    .song-pill {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border-radius: 10px; padding: 8px 12px;
+      margin-top: 7px; font-size: 12px;
+    }
+
+    /* Horarios Chips */
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin: 14px 0; }
+    .slot-btn {
+      background: var(--card-2); border: 2px solid var(--border); border-radius: 12px;
+      padding: 12px 10px; text-align: center; cursor: pointer; color: var(--text); transition: 0.15s;
+    }
+    .slot-btn strong { display: block; font-size: 15px; }
+    .slot-btn span { font-size: 11px; color: var(--muted); }
+    .slot-btn.selected { border-color: var(--yellow); background: rgba(250, 204, 21, 0.15); }
+    .slot-btn.selected strong { color: var(--yellow); }
+    .slot-btn.full { opacity: 0.5; cursor: not-allowed; }
+
+    .slot-admin-bar {
+      display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; align-items: end;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 720px) { .slot-admin-bar { grid-template-columns: 1fr; } }
+
+    .cap-input {
+      width: 68px !important; margin-top: 0 !important; padding: 5px 8px !important;
+      font-size: 13px !important; font-weight: 800; text-align: center;
+    }
+
+    /* WOD */
+    .wod-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    }
+    .wod-item.done { border-color: rgba(250, 204, 21, 0.55); opacity: 0.88; }
+    .wod-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .wod-name { font-weight: 800; font-size: 16px; }
+    .wod-meta { font-size: 13px; color: var(--yellow); font-weight: 700; margin-top: 3px; }
+    .wod-tip { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .wod-controls { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+    .wod-controls input { margin-top: 0; width: 140px; padding: 7px 12px; font-size: 13px; }
+
+    /* Profile & 5/5 */
+    .profile-box { display: flex; align-items: center; gap: 18px; }
+    .avatar-wrap {
+      position: relative; width: 82px; height: 82px; border-radius: 50%;
+      background: var(--yellow); color: #09090b; font-weight: 900; font-size: 26px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; border: 3px solid var(--yellow); flex-shrink: 0;
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-badge {
+      position: absolute; bottom: 0; right: 0; left: 0;
+      background: rgba(0,0,0,0.78); color: var(--yellow);
+      font-size: 10px; text-align: center; padding: 3px 0; font-weight: 800;
+    }
+
+    .days-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 18px 0; }
+    .day-circle {
+      padding: 18px 8px; border-radius: 16px; background: var(--card-2);
+      border: 2px solid var(--border); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .day-circle span { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .day-circle strong { font-size: 20px; margin-top: 4px; }
+    .day-circle.attended { background: rgba(250, 204, 21, 0.16); border-color: var(--yellow); color: var(--yellow); }
+    .day-circle.holiday { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: var(--amber); }
+
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px; }
+    .cal-day {
+      text-align: center; padding: 10px 0; border-radius: 10px; font-size: 13px;
+      background: var(--card-2); color: var(--muted); font-weight: 700;
+    }
+    .cal-day.ok { background: var(--yellow); color: #09090b; font-weight: 900; }
+    .cal-day.hol { background: var(--amber); color: #09090b; font-weight: 900; }
+
+    /* Cashflow */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .kpi span { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi strong { display: block; font-size: 24px; margin-top: 6px; font-weight: 900; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap;
+    }
+    .row-item:last-child { border-bottom: none; }
+
+    /* Modal QR */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--yellow); border-radius: 20px;
+      max-width: 400px; width: 100%; padding: 24px; text-align: center;
+    }
+    .qr-frame {
+      width: 210px; height: 210px; margin: 18px auto; border-radius: 18px;
+      border: 3px dashed var(--yellow); background: #000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .scan-line {
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--yellow); box-shadow: 0 0 12px var(--yellow);
+      animation: scanAnim 1.8s infinite alternate ease-in-out;
+    }
+    @keyframes scanAnim { from { top: 10%; } to { top: 88%; } }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--yellow); color: #09090b; font-weight: 800; font-size: 14px;
+      padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      z-index: 99; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO DE SESIÓN / REGISTRO / RECUPERAR CLAVE -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">ET</div>
+      <div class="auth-title">ELITE TRAINING</div>
+      <div class="auth-sub">Functional Training • Acceso Exclusivo Socios</div>
+
+      <div class="auth-tabs" id="authTabsBar">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthMode('login')">Iniciar Sesión</button>
+        <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthMode('register')">Crear mi Nick</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label class="field-label">Usuario (Nick) o Correo</label>
+        <input type="text" id="loginUser" placeholder="Tu nick o correo" required />
+
+        <label class="field-label">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required />
+
+        <div style="text-align: right; margin-top: 8px;">
+          <a href="#" onclick="switchAuthMode('recover'); return false;" style="font-size: 12px; color: var(--yellow); text-decoration: none; font-weight: 700;">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+
+        <button type="submit" class="btn btn-yellow" style="margin-top: 16px;">Entrar al Box</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+          Crea tu <strong>Nick único</strong> y vincula tu <strong>correo</strong> para recuperar tu clave si la olvidas.
+        </p>
+
+        <label class="field-label">Nombre y Apellido</label>
+        <input type="text" id="regFullName" placeholder="Tu nombre y apellido" required />
+
+        <label class="field-label">Elige tu Usuario (Nick único)</label>
+        <input type="text" id="regNick" placeholder="Ej. burpee_king" required />
+
+        <label class="field-label">Correo Electrónico (Para recuperar clave)</label>
+        <input type="email" id="regEmail" placeholder="tu.correo@ejemplo.com" required />
+
+        <label class="field-label">Crea tu Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres" required />
+
+        <button type="submit" class="btn btn-yellow" style="margin-top: 16px;">Activar mi Perfil Elite</button>
+      </form>
+
+      <form id="recoverForm" class="hidden" onsubmit="handleRecover(event)">
+        <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 6px;">🔑 Recuperar Contraseña</h3>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">
+          Ingresa el correo vinculado a tu cuenta para recibir el enlace de restablecimiento.
+        </p>
+
+        <label class="field-label">Correo Electrónico Registrado</label>
+        <input type="email" id="recEmail" placeholder="tu.correo@ejemplo.com" required />
+
+        <div id="recoverResultBox" class="hidden" style="background: var(--card-2); border: 1px solid var(--yellow); border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 12px;"></div>
+
+        <button type="submit" class="btn btn-yellow" style="margin-top: 14px;">Enviar Enlace de Reseteo</button>
+        <button type="button" class="btn btn-outline" style="margin-top: 8px;" onclick="switchAuthMode('login')">← Volver al inicio de sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. APLICACIÓN PRINCIPAL -->
+  <div id="mainApp" class="app-shell hidden">
+    <header>
+      <div class="brand">
+        <div class="logo">ET</div>
+        <div>
+          <h1>ELITE TRAINING</h1>
+          <span id="headerRoleSubtitle">Functional Training</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="badge" id="loggedUserBadge">@usuario</span>
+
+        <div class="role-switch hidden" id="adminToggleSwitch">
+          <button class="role-btn active" id="btnRoleMember" onclick="switchWorkspace('member')">👤 Modo Socio</button>
+          <button class="role-btn" id="btnRoleAdmin" onclick="switchWorkspace('admin')">🛡️ Gestión Gym</button>
+        </div>
+
+        <button class="btn btn-sm btn-outline" onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <!-- VISTA SOCIO -->
+    <main id="memberView">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchMemberTab('wod', this)">🔥 WOD, Horario & Avisos</button>
+        <button class="sub-tab" onclick="switchMemberTab('profile', this)">🏅 Mi Perfil & QR 5/5</button>
+        <button class="sub-tab" onclick="switchMemberTab('motivation', this)">⚡ Motivación, Retos & Playlist</button>
+      </div>
+
+      <section id="tab-wod" class="web-grid-2">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⏰ Reserva tu Horario de Hoy</div>
+                <small style="color: var(--muted);">Elige un turno disponible para entrenar</small>
+              </div>
+              <span class="badge green" id="myBookedBadge">Sin turno</span>
+            </div>
+            <div class="slots-grid" id="memberSlotsGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏋️ WOD Funcional del Día</div>
+                <small style="color: var(--muted);">Circuito Metabólico • 45 min</small>
+              </div>
+              <span class="badge" id="wodProgress">0/5 Completados</span>
+            </div>
+            <div id="wodList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Tablón de Avisos del Box</div>
+            <span class="badge">En vivo</span>
+          </div>
+          <div id="noticesList"></div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="web-grid-equal hidden">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card">
+            <div class="profile-box">
+              <label class="avatar-wrap" title="Haz clic para subir tu foto de perfil">
+                <span id="avatarInitials">ET</span>
+                <img id="avatarImg" class="hidden" alt="Foto de perfil" />
+                <div class="cam-badge">📷 SUBIR</div>
+                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="uploadPhoto(event)" />
+              </label>
+              <div style="flex: 1;">
+                <h2 style="font-size: 20px; font-weight: 900;" id="profileFullName">Usuario</h2>
+                <p style="font-size: 13px; color: var(--yellow); font-weight: 800;" id="profileNickTag">@nick</p>
+                <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">Correo recuperación: <span id="profileEmailText">correo@ejemplo.com</span></p>
+                <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge green">Socio Activo</span>
+                  <span class="badge" id="profileRolePill">Socio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🎯 Reto Semanal 5/5 (Presencia QR)</div>
+              <span class="badge" id="fiveFiveBadge">0/5 Días</span>
+            </div>
+            <p style="font-size: 13px; color: var(--muted);">Al llegar al gimnasio, escanea el código QR de recepción para marcar tu asistencia del día.</p>
+            <div class="days-grid" id="daysGrid"></div>
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px;">
+              <button class="btn btn-yellow" onclick="openQrModal()">📷 Escanear QR de Presencia</button>
+              <button class="btn btn-outline" onclick="toggleHolidayBonus()">★ Feriado 5/5</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Cuenta Mensual</div>
+            <span class="badge" id="monthlyCountBadge">0 días</span>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Asistencias validadas en el mes actual:</p>
+          <div class="calendar-grid" id="monthlyCalendar"></div>
+          <p style="font-size: 12px; color: var(--muted); margin-top: 14px;">
+            🟡 Asistencia QR Validada &nbsp;&nbsp;&nbsp; 🟠 Feriado Bonificado
+          </p>
+        </div>
+      </section>
+
+      <section id="tab-motivation" class="web-grid-3 hidden">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.45);">
+            <div class="card-header">
+              <div class="card-title">🔥 Racha Activa</div>
+              <span class="badge" id="streakBadge">0 Semanas 5/5</span>
+            </div>
+            <p style="font-size: 14px; color: var(--muted); line-height: 1.5;">
+              ¡Completa tu <strong>5/5</strong> con QR esta semana para desbloquear tu recompensa semanal!
+            </p>
+          </div>
+
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🎧 Playlist del Viernes</div>
+                <small style="color: var(--muted);">Vota el estilo y sugiere un tema para cerrar la semana</small>
+              </div>
+              <span class="badge" id="topGenreBadge">Top: Urbano</span>
+            </div>
+
+            <div id="genrePollList"></div>
+
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <label class="field-label" style="margin-top: 0;">Sugerir música (Artista - Tema)</label>
+              <div style="display: flex; gap: 8px; margin-top: 6px;">
+                <input type="text" id="songSuggestionInput" placeholder="Ej. Artista - Canción" style="margin-top: 0;" />
+                <button class="btn btn-sm btn-yellow" onclick="addSongSuggestion()">Sumar</button>
+              </div>
+              <div id="songSuggestionsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Reto: 150 Burpees</div>
+            <span class="badge" id="burpeeCount">0 / 150</span>
+          </div>
+          <div style="background: var(--card-2); height: 12px; border-radius: 999px; overflow: hidden; margin: 14px 0;">
+            <div id="burpeeBar" style="width: 0%; height: 100%; background: var(--yellow); transition: 0.25s;"></div>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">
+            🛡️ <em>Anti-trampa:</em> Tus burpees quedan pendientes hasta que el profe los valide en clase.
+          </p>
+          <button class="btn btn-yellow" onclick="requestBurpees(25)">Solicitar +25 Burpees al Profe</button>
+          <div id="pendingBurpeeNote" class="hidden" style="margin-top: 8px; font-size: 12px; color: var(--amber); font-weight: 700;">
+            ⏳ Solicitud enviada: esperando validación del profe...
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Ranking Constancia</div>
+            <span class="badge">En vivo</span>
+          </div>
+          <div id="rankingList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA ADMIN / SUPER ADMIN -->
+    <main id="adminView" class="hidden">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchAdminTab('schedule', this)">🕒 Horarios & Cupos</button>
+        <button class="sub-tab" onclick="switchAdminTab('cash', this)">💰 Flujo de Caja Mensual</button>
+        <button class="sub-tab" onclick="switchAdminTab('fees', this)">💳 Control de Cuotas</button>
+        <button class="sub-tab" onclick="switchAdminTab('content', this)">📋 WOD, Avisos & QR</button>
+        <button class="sub-tab hidden" id="superAdminTabBtn" style="border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe;" onclick="switchAdminTab('users', this)">👑 Super Admin: Usuarios & Roles</button>
+      </div>
+
+      <section id="admin-schedule">
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚙️ Administrar Horarios y Cupos Disponibles</div>
+              <small style="color: var(--muted);">Crea nuevos turnos, ajusta el cupo máximo por clase o elimina horarios</small>
+            </div>
+            <span class="badge" id="totalSlotsBadge">0 turnos activos</span>
+          </div>
+
+          <div class="slot-admin-bar">
+            <div>
+              <label class="field-label" style="margin-top:0;">Nuevo Horario (ej. 12:00 hs o 19:30 hs)</label>
+              <input type="text" id="newSlotTime" placeholder="Ej. 19:30 hs" />
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:0;">Cantidad de Cupos</label>
+              <input type="number" id="newSlotMax" value="15" min="1" max="60" />
+            </div>
+            <button class="btn btn-yellow" style="height: 43px;" onclick="addNewSlot()">➕ Agregar Turno</button>
+          </div>
+
+          <div class="web-grid-3" id="adminScheduleGrid"></div>
+        </div>
+
+        <div class="web-grid-equal">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🛡️ Validaciones de Retos Pendientes (Anti-Trampa)</div>
+              <span class="badge amber" id="pendingValidationsCount">0 pendientes</span>
+            </div>
+            <div id="adminValidationsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🎧 Resumen Playlist del Viernes (Profe)</div>
+              <span class="badge" id="adminTopGenre">Estilo líder: Urbano</span>
+            </div>
+            <div id="adminPlaylistSummary"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin-cash" class="hidden">
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi">
+            <span>Dinero en Cuenta (Mes)</span>
+            <strong style="color: var(--yellow);" id="kpiBalance">Gs. 0</strong>
+          </div>
+          <div class="kpi">
+            <span>Total Ingresos</span>
+            <strong style="color: var(--green);" id="kpiIncome">Gs. 0</strong>
+          </div>
+          <div class="kpi">
+            <span>Total Egresos</span>
+            <strong style="color: var(--red);" id="kpiExpense">Gs. 0</strong>
+          </div>
+        </div>
+
+        <div class="web-grid-equal">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">➕ Registrar Movimiento en Caja</div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label class="field-label" style="margin-top:0;">Tipo</label>
+                <select id="txType">
+                  <option value="in">Ingreso (+)</option>
+                  <option value="out">Egreso (-)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" style="margin-top:0;">Método</label>
+                <select id="txMethod">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+              </div>
+            </div>
+            <input type="text" id="txConcept" placeholder="Concepto (ej. Cuota mensual, Kettlebells...)" />
+            <input type="number" id="txAmount" placeholder="Monto en Gs. (ej. 250000)" />
+            <button class="btn btn-yellow" style="margin-top: 14px;" onclick="addTransaction()">Guardar Movimiento</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🧾 Historial del Mes</div>
+            </div>
+            <div id="txList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin-fees" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 Control de Pagos de Socios</div>
+            <span class="badge">Cuota Base: Gs. 250.000</span>
+          </div>
+          <div id="membersFeeList"></div>
+        </div>
+      </section>
+
+      <section id="admin-content" class="web-grid-3 hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📲 Código QR del Box</div>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+            Código oficial para imprimir y pegar en la entrada de <strong>Elite Training</strong>:
+          </p>
+          <div style="background: #fff; color: #09090b; padding: 16px; border-radius: 14px; text-align: center; font-weight: 900;">
+            <div style="font-size: 38px; letter-spacing: 3px;">▣ ▦ ▣</div>
+            <div style="font-size: 12px; margin-top: 4px;">ELITE-TRAINING-CHECKIN</div>
+          </div>
+          <button class="btn btn-outline" style="margin-top: 12px;" onclick="toggleHolidayBonus()">★ Activar/Quitar Feriado 5/5</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Publicar Aviso</div>
+          </div>
+          <input type="text" id="newNoticeTitle" placeholder="Título del aviso" />
+          <input type="text" id="newNoticeBody" placeholder="Detalle del comunicado..." />
+          <button class="btn btn-yellow" style="margin-top: 12px;" onclick="publishNotice()">Publicar en Tablón</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">➕ Agregar Ejercicio al WOD</div>
+          </div>
+          <input type="text" id="newWodName" placeholder="Ejercicio (ej. Wall Balls 9kg)" />
+          <input type="text" id="newWodSets" placeholder="Series/Reps (ej. 4 rondas x 20 reps)" />
+          <button class="btn btn-yellow" style="margin-top: 12px;" onclick="addWodExercise()">Añadir al WOD</button>
+        </div>
+      </section>
+
+      <section id="admin-users" class="hidden">
+        <div class="card" style="border-color: rgba(168, 85, 247, 0.45);">
+          <div class="card-header">
+            <div>
+              <div class="card-title">👑 Panel Super Admin — Usuarios, Nicks y Permisos</div>
+              <small style="color: var(--muted);">Otorga o quita permisos de Administrador (Profe) a usuarios o envía reseteo de clave</small>
+            </div>
+            <span class="badge purple" id="totalUsersBadge">0 usuarios</span>
+          </div>
+          <div id="superAdminUsersList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL ESCÁNER QR -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size: 18px; font-weight: 900; color: var(--yellow);">📷 Escáner QR de Presencia</h3>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">Apunta la cámara al cartel QR ubicado en la recepción de <strong>Elite Training</strong>.</p>
+      <div class="qr-frame">
+        <div class="scan-line"></div>
+        <span style="font-size: 36px;">📲</span>
+        <small style="color: var(--yellow); font-weight: 800; margin-top: 8px;">Buscando QR del Box...</small>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-outline" onclick="closeQrModal()">Cancelar</button>
+        <button class="btn btn-yellow" onclick="confirmQrScan()">✓ Confirmar Lectura QR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- SDK MODULAR DE FIREBASE (LISTO PARA ACTIVAR) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // Reemplaza estos datos con los de tu proyecto en Firebase Console
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO_ID",
+      storageBucket: "TU_PROYECTO.firebasestorage.app",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const isFirebaseConfigured = !firebaseConfig.apiKey.startsWith("TU_");
+    let auth = null;
+    let db = null;
+
+    if (isFirebaseConfigured) {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    // Capa de conexión: usa Firebase real si está configurado, o memoria local mientras haces pruebas
+    window.firebaseBridge = {
+      enabled: isFirebaseConfigured,
+      async register({ fullName, nick, email, pass }) {
+        if (!isFirebaseConfigured) {
+          if (state.users.some(u => u.nick === nick)) throw new Error("Ese Nick ya está en uso.");
+          if (state.users.some(u => u.email === email)) throw new Error("Ese correo ya está registrado.");
+          const newUser = { uid: "local_" + Date.now(), nick, fullName, email, pass, role: "member", feeStatus: "paid" };
+          state.users.push(newUser);
+          state.members.push({ name: `${fullName} (@${nick})`, plan: "Socio Activo", status: "paid", amount: 250000 });
+          return newUser;
+        }
+        const nickSnap = await getDoc(doc(db, "nicks", nick));
+        if (nickSnap.exists()) throw new Error("Ese Nick ya está en uso.");
+
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        const profile = { uid: cred.user.uid, nick, fullName, email, role: "member", feeStatus: "paid" };
+        await setDoc(doc(db, "users", cred.user.uid), profile);
+        await setDoc(doc(db, "nicks", nick), { email, uid: cred.user.uid });
+        return profile;
+      },
+      async login({ userOrEmail, pass }) {
+        if (!isFirebaseConfigured) {
+          const found = state.users.find(u => (u.nick === userOrEmail || u.email === userOrEmail) && u.pass === pass);
+          if (!found) throw new Error("Credenciales inválidas.");
+          return found;
+        }
+        let emailToUse = userOrEmail;
+        if (!userOrEmail.includes("@")) {
+          const nickSnap = await getDoc(doc(db, "nicks", userOrEmail));
+          if (!nickSnap.exists()) throw new Error("No existe un socio con ese Nick.");
+          emailToUse = nickSnap.data().email;
+        }
+        const cred = await signInWithEmailAndPassword(auth, emailToUse, pass);
+        const userSnap = await getDoc(doc(db, "users", cred.user.uid));
+        return userSnap.exists() ? userSnap.data() : { uid: cred.user.uid, nick: emailToUse.split("@")[0], fullName: "Socio Elite", email: emailToUse, role: "member" };
+      },
+      async recover(email) {
+        if (!isFirebaseConfigured) {
+          const found = state.users.find(u => u.email === email);
+          if (!found) throw new Error("No se encontró ninguna cuenta con ese correo.");
+          return `Se envió un correo de restablecimiento a ${email} para el usuario @${found.nick}.`;
+        }
+        await sendPasswordResetEmail(auth, email);
+        return `Enviamos un enlace real de restablecimiento de contraseña a ${email}. Revisa tu bandeja o spam.`;
+      },
+      async setRole(userObj, nextRole) {
+        userObj.role = nextRole;
+        if (isFirebaseConfigured && userObj.uid) {
+          await updateDoc(doc(db, "users", userObj.uid), { role: nextRole });
+        }
+      },
+      async logout() {
+        if (isFirebaseConfigured && auth) await signOut(auth);
+      }
+    };
+
+    if (isFirebaseConfigured && auth) {
+      onAuthStateChanged(auth, async (fbUser) => {
+        if (fbUser) {
+          const snap = await getDoc(doc(db, "users", fbUser.uid));
+          const profile = snap.exists()
+            ? snap.data()
+            : { uid: fbUser.uid, nick: fbUser.email.split("@")[0], fullName: "Socio Elite", email: fbUser.email, role: "member" };
+          window.enterApp(profile);
+        }
+      });
+    }
+  </script>
+
+  <!-- LÓGICA DE INTERFAZ DE ELITE TRAINING -->
+  <script>
+    const state = {
+      currentUser: null,
+      users: [],
+      votedGenre: null,
+      genres: [
+        { name: "Urbano / Reggaetón", votes: 0 },
+        { name: "Electrónica / Techno", votes: 0 },
+        { name: "Cachengue / Cumbia", votes: 0 },
+        { name: "Rock / Metal", votes: 0 }
+      ],
+      songSuggestions: [],
+      mySlot: "",
+      slots: [
+        { time: "07:00 hs", max: 15, attendees: [] },
+        { time: "08:30 hs", max: 15, attendees: [] },
+        { time: "17:00 hs", max: 15, attendees: [] },
+        { time: "18:30 hs", max: 15, attendees: [] },
+        { time: "20:00 hs", max: 15, attendees: [] }
+      ],
+      notices: [
+        { title: "Bienvenido a Elite Training", body: "Reserva tu horario, escanea el QR al llegar para tu 5/5 y vota la Playlist del Viernes." }
+      ],
+      wod: [
+        { name: "Kettlebell Swings", sets: "4 rondas x 20 reps", tip: "Empuje explosivo de cadera y espalda neutra.", weight: "", done: false },
+        { name: "Box Jumps", sets: "4 rondas x 15 reps", tip: "Aterriza suave con ambos pies en el cajón.", weight: "", done: false },
+        { name: "Dumbbell Thrusters", sets: "4 rondas x 12 reps", tip: "Sentadilla profunda conectada con empuje vertical.", weight: "", done: false },
+        { name: "Burpees Over Bar", sets: "4 rondas x 12 reps", tip: "Pecho al suelo y salto controlado.", weight: "", done: false },
+        { name: "Battle Ropes", sets: "4 rondas x 40 seg", tip: "Mantén ritmo constante hasta el pitido.", weight: "", done: false }
+      ],
+      weekDays: [
+        { day: "Lun", status: "pending" },
+        { day: "Mar", status: "pending" },
+        { day: "Mié", status: "pending" },
+        { day: "Jue", status: "pending" },
+        { day: "Vie", status: "pending" }
+      ],
+      attendedDates: [],
+      holidayDates: [],
+      burpees: 0,
+      pendingBurpeeRequests: [],
+      streak: 0,
+      income: 0,
+      expense: 0,
+      transactions: [],
+      members: []
+    };
+
+    function formatGs(n) { return "Gs. " + n.toLocaleString("es-PY"); }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("recoverForm").classList.toggle("hidden", mode !== "recover");
+      document.getElementById("authTabsBar").classList.toggle("hidden", mode === "recover");
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
+      document.getElementById("recoverResultBox").classList.add("hidden");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const userOrEmail = document.getElementById("loginUser").value.trim().toLowerCase().replace(/^@/, "");
+      const pass = document.getElementById("loginPass").value;
+      try {
+        const user = await window.firebaseBridge.login({ userOrEmail, pass });
+        enterApp(user);
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const fullName = document.getElementById("regFullName").value.trim();
+      const nick = document.getElementById("regNick").value.trim().toLowerCase().replace(/^@/, "").replace(/\s+/g, "_");
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+
+      if (pass.length < 6) return showToast("⚠️ Usa una contraseña de al menos 6 caracteres");
+      try {
+        const newUser = await window.firebaseBridge.register({ fullName, nick, email, pass });
+        showToast(`🎉 Perfil @${nick} activado`);
+        enterApp(newUser);
+      } catch (err) {
+        showToast("⚠️ " + err.message);
+      }
+    }
+
+    async function handleRecover(e) {
+      e.preventDefault();
+      const email = document.getElementById("recEmail").value.trim().toLowerCase();
+      const box = document.getElementById("recoverResultBox");
+      try {
+        const msg = await window.firebaseBridge.recover(email);
+        box.classList.remove("hidden");
+        box.style.borderColor = "var(--yellow)";
+        box.innerHTML = `✅ ${msg}`;
+      } catch (err) {
+        box.classList.remove("hidden");
+        box.style.borderColor = "var(--red)";
+        box.innerHTML = `❌ ${err.message}`;
+      }
+    }
+
+    window.enterApp = function(user) {
+      state.currentUser = user;
+      if (!state.users.some(u => u.nick === user.nick)) state.users.push(user);
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      document.getElementById("loggedUserBadge").textContent = `@${user.nick}`;
+      document.getElementById("profileFullName").textContent = user.fullName;
+      document.getElementById("profileNickTag").textContent = `@${user.nick}`;
+      document.getElementById("profileEmailText").textContent = user.email;
+      document.getElementById("avatarInitials").textContent = user.fullName.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+
+      const roleSwitch = document.getElementById("adminToggleSwitch");
+      const superTabBtn = document.getElementById("superAdminTabBtn");
+      const rolePill = document.getElementById("profileRolePill");
+
+      if (user.role === "superadmin") {
+        roleSwitch.classList.remove("hidden");
+        superTabBtn.classList.remove("hidden");
+        rolePill.textContent = "👑 Super Admin";
+        rolePill.className = "badge purple";
+        document.getElementById("headerRoleSubtitle").textContent = "Modo Super Administrador";
+        switchWorkspace("admin");
+      } else if (user.role === "admin") {
+        roleSwitch.classList.remove("hidden");
+        superTabBtn.classList.add("hidden");
+        rolePill.textContent = "🛡️ Admin / Profe";
+        rolePill.className = "badge";
+        document.getElementById("headerRoleSubtitle").textContent = "Modo Profe / Administrador";
+        switchWorkspace("admin");
+      } else {
+        roleSwitch.classList.add("hidden");
+        superTabBtn.classList.add("hidden");
+        rolePill.textContent = "🏋️ Socio Activo";
+        rolePill.className = "badge";
+        document.getElementById("headerRoleSubtitle").textContent = "Portal del Socio";
+        switchWorkspace("member");
+      }
+
+      renderAll();
+    };
+
+    async function logout() {
+      await window.firebaseBridge.logout();
+      state.currentUser = null;
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+      switchAuthMode("login");
+    }
+
+    function switchWorkspace(mode) {
+      document.getElementById("memberView").classList.toggle("hidden", mode !== "member");
+      document.getElementById("adminView").classList.toggle("hidden", mode !== "admin");
+      document.getElementById("btnRoleMember").classList.toggle("active", mode === "member");
+      document.getElementById("btnRoleAdmin").classList.toggle("active", mode === "admin");
+    }
+
+    function switchMemberTab(tab, el) {
+      ["wod", "profile", "motivation"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+      document.querySelectorAll("#memberView .sub-tab").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function switchAdminTab(tab, el) {
+      ["schedule", "cash", "fees", "content", "users"].forEach(id => {
+        document.getElementById("admin-" + id).classList.toggle("hidden", id !== tab);
+      });
+      document.querySelectorAll("#adminView .sub-tab").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function renderPlaylist() {
+      const sorted = [...state.genres].sort((a, b) => b.votes - a.votes);
+      const leader = sorted[0]?.name.split(" /")[0] || "Urbano";
+      document.getElementById("topGenreBadge").textContent = `Top: ${leader}`;
+      document.getElementById("adminTopGenre").textContent = `Estilo líder: ${sorted[0]?.name || "Urbano"}`;
+
+      document.getElementById("genrePollList").innerHTML = state.genres.map((g, idx) => {
+        const isVoted = state.votedGenre === idx;
+        return `
+          <div class="genre-option ${isVoted ? "voted" : ""}" onclick="voteGenre(${idx})">
+            <span style="font-size: 13px; font-weight: 700;">${isVoted ? "✓ " : "🎵 "}${g.name}</span>
+            <span class="badge">${g.votes} votos</span>
+          </div>
+        `;
+      }).join("");
+
+      const songsHtml = state.songSuggestions.map(s => `
+        <div class="song-pill">
+          <span>🎶 <strong>${s.song}</strong></span>
+          <span style="color: var(--muted);">${s.by}</span>
+        </div>
+      `).join("");
+      document.getElementById("songSuggestionsList").innerHTML = songsHtml;
+
+      document.getElementById("adminPlaylistSummary").innerHTML = `
+        <div style="margin-bottom: 12px;">
+          <strong style="font-size: 12px; color: var(--muted); text-transform: uppercase;">Votación por Estilo</strong>
+          ${sorted.map(g => `
+            <div class="row-item" style="padding: 7px 0;">
+              <span style="font-size: 13px; font-weight: 700;">${g.name}</span>
+              <span class="badge">${g.votes} votos</span>
+            </div>
+          `).join("")}
+        </div>
+        <div>
+          <strong style="font-size: 12px; color: var(--muted); text-transform: uppercase;">Temas Sugeridos</strong>
+          ${songsHtml || `<p style="font-size:12px; color:var(--muted); margin-top:6px;">Sin temas sugeridos aún.</p>`}
+        </div>
+      `;
+    }
+
+    function voteGenre(idx) {
+      if (state.votedGenre === idx) return showToast("Ya votaste por este estilo");
+      if (state.votedGenre !== null) state.genres[state.votedGenre].votes = Math.max(0, state.genres[state.votedGenre].votes - 1);
+      state.genres[idx].votes += 1;
+      state.votedGenre = idx;
+      renderPlaylist();
+      showToast(`🎧 Voto registrado: ${state.genres[idx].name}`);
+    }
+
+    function addSongSuggestion() {
+      const input = document.getElementById("songSuggestionInput");
+      const song = input.value.trim();
+      if (!song) return showToast("⚠️ Escribe artista y canción");
+      const by = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.songSuggestions.unshift({ song, by });
+      input.value = "";
+      renderPlaylist();
+      showToast("🎶 Tema agregado a la Playlist del Viernes");
+    }
+
+    function renderSuperAdminUsers() {
+      const list = document.getElementById("superAdminUsersList");
+      document.getElementById("totalUsersBadge").textContent = `${state.users.length} usuarios`;
+      list.innerHTML = state.users.map((u, idx) => {
+        const isSuper = u.role === "superadmin";
+        const isAdmin = u.role === "admin";
+        const badgeHtml = isSuper
+          ? `<span class="badge purple">👑 Super Admin</span>`
+          : isAdmin
+            ? `<span class="badge">🛡️ Admin / Profe</span>`
+            : `<span class="badge green">🏋️ Socio</span>`;
+        return `
+          <div class="row-item">
+            <div>
+              <strong style="font-size: 15px;">${u.fullName}</strong>
+              <span style="color: var(--yellow); font-weight: 800; font-size: 13px; margin-left: 6px;">@${u.nick}</span>
+              <div style="font-size: 12px; color: var(--muted);">📧 ${u.email}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              ${badgeHtml}
+              ${!isSuper ? `
+                <button class="btn btn-sm ${isAdmin ? "btn-outline" : "btn-yellow"}" onclick="toggleAdminRole(${idx})">
+                  ${isAdmin ? "Quitar Admin" : "⬆️ Hacer Admin"}
+                </button>
+              ` : `<small style="color:var(--muted);">Control total</small>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleAdminRole(idx) {
+      const target = state.users[idx];
+      if (target.role === "superadmin") return;
+      const nextRole = target.role === "admin" ? "member" : "admin";
+      await window.firebaseBridge.setRole(target, nextRole);
+      renderSuperAdminUsers();
+      showToast(nextRole === "admin" ? `🛡️ @${target.nick} ahora es Admin` : `👤 @${target.nick} volvió a Socio`);
+    }
+
+    function renderSlots() {
+      const grid = document.getElementById("memberSlotsGrid");
+      grid.innerHTML = state.slots.map(s => {
+        const isSelected = state.mySlot === s.time;
+        const isFull = !isSelected && s.attendees.length >= s.max;
+        return `
+          <div class="slot-btn ${isSelected ? "selected" : ""} ${isFull ? "full" : ""}" onclick="selectSlot('${s.time}')">
+            <strong>${s.time}</strong>
+            <span>${isFull ? "CUPOS LLENOS" : `${s.attendees.length}/${s.max} cupos`}</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("myBookedBadge").textContent = state.mySlot ? `Turno: ${state.mySlot}` : "Sin turno";
+      document.getElementById("totalSlotsBadge").textContent = `${state.slots.length} turnos activos`;
+      renderAdminSchedule();
+    }
+
+    function selectSlot(time) {
+      if (state.mySlot === time) return;
+      const target = state.slots.find(s => s.time === time);
+      if (!target || target.attendees.length >= target.max) return showToast("⚠️ Turno sin cupos disponibles");
+      const tag = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.slots.forEach(s => { s.attendees = s.attendees.filter(name => name !== tag); });
+      target.attendees.unshift(tag);
+      state.mySlot = time;
+      renderSlots();
+      showToast(`⏰ Turno reservado: ${time}`);
+    }
+
+    function addNewSlot() {
+      const time = document.getElementById("newSlotTime").value.trim();
+      const max = parseInt(document.getElementById("newSlotMax").value, 10);
+      if (!time || !max || max < 1) return showToast("⚠️ Completa hora y cupos válidos");
+      if (state.slots.some(s => s.time.toLowerCase() === time.toLowerCase())) return showToast("⚠️ Ese horario ya existe");
+      state.slots.push({ time, max, attendees: [] });
+      document.getElementById("newSlotTime").value = "";
+      renderSlots();
+      showToast(`✅ Turno ${time} creado`);
+    }
+
+    function updateSlotCapacity(idx, newVal) {
+      const parsed = parseInt(newVal, 10);
+      if (!parsed || parsed < 1) return;
+      state.slots[idx].max = parsed;
+      renderSlots();
+      showToast(`⚙️ Cupo de ${state.slots[idx].time}: ${parsed}`);
+    }
+
+    function deleteSlot(idx) {
+      const removed = state.slots[idx];
+      if (state.mySlot === removed.time) state.mySlot = "";
+      state.slots.splice(idx, 1);
+      renderSlots();
+      showToast(`🗑️ Horario ${removed.time} eliminado`);
+    }
+
+    function renderAdminSchedule() {
+      const grid = document.getElementById("adminScheduleGrid");
+      grid.innerHTML = state.slots.map((s, idx) => {
+        const isFull = s.attendees.length >= s.max;
+        return `
+          <div style="background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 12px;">
+              <strong style="font-size: 16px; color: var(--yellow);">🕒 ${s.time}</strong>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="badge ${isFull ? "red" : "green"}">${s.attendees.length} / ${s.max}</span>
+                <button class="btn btn-sm btn-danger" onclick="deleteSlot(${idx})">✕</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background: var(--card); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border);">
+              <span style="font-size: 12px; color: var(--muted); font-weight: 700;">Cupo máx. clase:</span>
+              <input type="number" class="cap-input" min="1" max="60" value="${s.max}" onchange="updateSlotCapacity(${idx}, this.value)" />
+            </div>
+            <div style="font-size: 12px; color: var(--muted); line-height: 1.6;">
+              ${s.attendees.length > 0 ? s.attendees.map(a => `• ${a}`).join("<br>") : "<em>Sin socios anotados aún</em>"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openQrModal() {
+      if (!state.weekDays.some(d => d.status === "pending")) return showToast("🏆 ¡5/5 completado esta semana!");
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+    function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); }
+
+    function confirmQrScan() {
+      closeQrModal();
+      const idx = state.weekDays.findIndex(d => d.status === "pending");
+      if (idx !== -1) {
+        state.weekDays[idx].status = "attended";
+        const dayNum = new Date().getDate();
+        if (!state.attendedDates.includes(dayNum)) state.attendedDates.push(dayNum);
+        renderFiveFive();
+        renderCalendar();
+        showToast("✅ Presencia QR validada");
+      }
+    }
+
+    function requestBurpees(qty) {
+      const nick = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.pendingBurpeeRequests.push({ member: nick, qty });
+      document.getElementById("pendingBurpeeNote").classList.remove("hidden");
+      renderValidations();
+      showToast("⏳ Solicitud enviada al profe");
+    }
+
+    function renderValidations() {
+      document.getElementById("pendingValidationsCount").textContent = `${state.pendingBurpeeRequests.length} pendientes`;
+      const list = document.getElementById("adminValidationsList");
+      if (state.pendingBurpeeRequests.length === 0) {
+        list.innerHTML = `<p style="font-size: 13px; color: var(--muted);">Sin solicitudes pendientes.</p>`;
+        return;
+      }
+      list.innerHTML = state.pendingBurpeeRequests.map((req, idx) => `
+        <div class="row-item">
+          <div>
+            <strong>${req.member}</strong>
+            <div style="font-size: 12px; color: var(--muted);">Solicita <strong>+${req.qty} Burpees</strong></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-yellow" onclick="approveBurpees(${idx})">✓ Aprobar</button>
+            <button class="btn btn-sm btn-outline" onclick="rejectBurpees(${idx})">✕ Rechazar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function approveBurpees(idx) {
+      const req = state.pendingBurpeeRequests[idx];
+      state.burpees = Math.min(150, state.burpees + req.qty);
+      state.pendingBurpeeRequests.splice(idx, 1);
+      document.getElementById("burpeeCount").textContent = `${state.burpees} / 150`;
+      document.getElementById("burpeeBar").style.width = `${(state.burpees / 150) * 100}%`;
+      if (state.pendingBurpeeRequests.length === 0) document.getElementById("pendingBurpeeNote").classList.add("hidden");
+      renderValidations();
+      showToast(`✅ Aprobado +${req.qty} burpees para ${req.member}`);
+    }
+
+    function rejectBurpees(idx) {
+      state.pendingBurpeeRequests.splice(idx, 1);
+      if (state.pendingBurpeeRequests.length === 0) document.getElementById("pendingBurpeeNote").classList.add("hidden");
+      renderValidations();
+      showToast("✕ Solicitud rechazada");
+    }
+
+    function renderRanking() {
+      const list = document.getElementById("rankingList");
+      const total = state.attendedDates.length + state.holidayDates.length;
+      const nick = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      list.innerHTML = `
+        <div class="row-item">
+          <div><strong>${nick}</strong><div style="font-size:12px; color:var(--muted);">Asistencias acumuladas este mes</div></div>
+          <span class="badge">${total} d</span>
+        </div>
+      `;
+    }
+
+    function renderNotices() {
+      document.getElementById("noticesList").innerHTML = state.notices.map(n => `
+        <div class="row-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
+          <strong style="font-size:15px; color:var(--yellow);">${n.title}</strong>
+          <span style="font-size:13px; color:var(--muted); line-height:1.45;">${n.body}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderWod() {
+      const doneCount = state.wod.filter(w => w.done).length;
+      document.getElementById("wodProgress").textContent = `${doneCount}/${state.wod.length} Completados`;
+      document.getElementById("wodList").innerHTML = state.wod.map((w, i) => `
+        <div class="wod-item ${w.done ? "done" : ""}">
+          <div class="wod-top">
+            <div>
+              <div class="wod-name">${w.name}</div>
+              <div class="wod-meta">${w.sets}</div>
+            </div>
+            <button class="btn btn-sm ${w.done ? "btn-yellow" : "btn-outline"}" onclick="toggleWod(${i})">
+              ${w.done ? "✓ Completado" : "Marcar Listo"}
+            </button>
+          </div>
+          <div class="wod-tip">💡 ${w.tip}</div>
+          <div class="wod-controls">
+            <span style="font-size:12px; color:var(--muted);">Carga / Marca:</span>
+            <input type="text" value="${w.weight}" onchange="state.wod[${i}].weight = this.value" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleWod(i) {
+      state.wod[i].done = !state.wod[i].done;
+      renderWod();
+      if (state.wod.every(w => w.done)) showToast("🔥 ¡WOD Completado!");
+    }
+
+    function uploadPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById("avatarImg");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        document.getElementById("avatarInitials").classList.add("hidden");
+        showToast("📷 Foto de perfil actualizada");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderFiveFive() {
+      const completed = state.weekDays.filter(d => d.status !== "pending").length;
+      document.getElementById("fiveFiveBadge").textContent = `${completed}/5 Días`;
+      document.getElementById("daysGrid").innerHTML = state.weekDays.map(d => {
+        const cls = d.status === "attended" ? "attended" : d.status === "holiday" ? "holiday" : "";
+        const icon = d.status === "attended" ? "✓" : d.status === "holiday" ? "★" : "•";
+        return `<div class="day-circle ${cls}"><span>${d.day}</span><strong>${icon}</strong></div>`;
+      }).join("");
+      const totalMonth = state.attendedDates.length + state.holidayDates.length;
+      document.getElementById("monthlyCountBadge").textContent = `${totalMonth} días`;
+      renderRanking();
+    }
+
+    function toggleHolidayBonus() {
+      const holIdx = state.weekDays.findIndex(d => d.status === "holiday");
+      if (holIdx !== -1) {
+        state.weekDays[holIdx].status = "pending";
+        state.holidayDates = [];
+        showToast("Feriado bonificado removido");
+      } else {
+        const pendingIdx = state.weekDays.findIndex(d => d.status === "pending");
+        const target = pendingIdx !== -1 ? pendingIdx : 4;
+        state.weekDays[target].status = "holiday";
+        const dayNum = new Date().getDate();
+        state.holidayDates = [dayNum];
+        showToast("★ Feriado bonificado aplicado al 5/5");
+      }
+      renderFiveFive();
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      let html = "";
+      for (let d = 1; d <= 31; d++) {
+        const isOk = state.attendedDates.includes(d);
+        const isHol = state.holidayDates.includes(d);
+        html += `<div class="cal-day ${isOk ? "ok" : isHol ? "hol" : ""}">${d}</div>`;
+      }
+      document.getElementById("monthlyCalendar").innerHTML = html;
+    }
+
+    function renderCashflow() {
+      document.getElementById("kpiBalance").textContent = formatGs(state.income - state.expense);
+      document.getElementById("kpiIncome").textContent = formatGs(state.income);
+      document.getElementById("kpiExpense").textContent = formatGs(state.expense);
+      const list = document.getElementById("txList");
+      if (state.transactions.length === 0) {
+        list.innerHTML = `<p style="font-size:13px; color:var(--muted);">Sin movimientos registrados aún.</p>`;
+        return;
+      }
+      list.innerHTML = state.transactions.map(t => `
+        <div class="row-item">
+          <div>
+            <strong style="font-size:14px;">${t.concept}</strong>
+            <div style="font-size:12px; color:var(--muted);">${t.method}</div>
+          </div>
+          <strong style="font-size:14px; color:${t.type === "in" ? "var(--green)" : "var(--red)"};">
+            ${t.type === "in" ? "+" : "-"} ${formatGs(t.amount)}
+          </strong>
+        </div>
+      `).join("");
+    }
+
+    function addTransaction() {
+      const type = document.getElementById("txType").value;
+      const method = document.getElementById("txMethod").value;
+      const concept = document.getElementById("txConcept").value.trim();
+      const amount = parseInt(document.getElementById("txAmount").value, 10);
+      if (!concept || !amount || amount <= 0) return showToast("⚠️ Completa concepto y monto");
+      if (type === "in") state.income += amount; else state.expense += amount;
+      state.transactions.unshift({ type, concept, method, amount });
+      document.getElementById("txConcept").value = "";
+      document.getElementById("txAmount").value = "";
+      renderCashflow();
+      showToast("💰 Movimiento guardado");
+    }
+
+    function renderMemberFees() {
+      const list = document.getElementById("membersFeeList");
+      if (state.members.length === 0) {
+        list.innerHTML = `<p style="font-size:13px; color:var(--muted);">No hay socios registrados aún.</p>`;
+        return;
+      }
+      list.innerHTML = state.members.map((m, idx) => {
+        const label = m.status === "paid" ? "Al día" : "Pendiente";
+        return `
+          <div class="row-item">
+            <div>
+              <strong style="font-size:15px;">${m.name}</strong>
+              <div style="font-size:12px; color:var(--muted);">${m.plan} • ${formatGs(m.amount)}</div>
+            </div>
+            ${m.status === "paid"
+              ? `<span class="badge green">${label}</span>`
+              : `<button class="btn btn-sm btn-yellow" onclick="collectFee(${idx})">Cobrar Cuota</button>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function collectFee(idx) {
+      const m = state.members[idx];
+      m.status = "paid";
+      state.income += m.amount;
+      state.transactions.unshift({ type: "in", concept: `Cuota: ${m.name}`, method: "Efectivo", amount: m.amount });
+      renderMemberFees();
+      renderCashflow();
+      showToast(`✓ Cuota de ${m.name} cobrada`);
+    }
+
+    function publishNotice() {
+      const title = document.getElementById("newNoticeTitle").value.trim();
+      const body = document.getElementById("newNoticeBody").value.trim();
+      if (!title || !body) return showToast("⚠️ Completa título y mensaje");
+      state.notices.unshift({ title, body });
+      document.getElementById("newNoticeTitle").value = "";
+      document.getElementById("newNoticeBody").value = "";
+      renderNotices();
+      showToast("📢 Aviso publicado");
+    }
+
+    function addWodExercise() {
+      const name = document.getElementById("newWodName").value.trim();
+      const sets = document.getElementById("newWodSets").value.trim();
+      if (!name || !sets) return showToast("⚠️ Completa ejercicio y series");
+      state.wod.push({ name, sets, tip: "Mantén buena postura y control respiratorio.", weight: "", done: false });
+      document.getElementById("newWodName").value = "";
+      document.getElementById("newWodSets").value = "";
+      renderWod();
+      showToast("🏋️ Ejercicio agregado al WOD");
+    }
+
+    function renderAll() {
+      renderSlots();
+      renderNotices();
+      renderWod();
+      renderFiveFive();
+      renderCalendar();
+      renderCashflow();
+      renderMemberFees();
+      renderValidations();
+      renderSuperAdminUsers();
+      renderPlaylist();
+    }
+  </script>
+</body>
+</html>
