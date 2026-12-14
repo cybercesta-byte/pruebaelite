@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Training — Gestión de Cuotas, Tarifas y Flujo de Caja</title>
+  <style>
+    :root {
+      --bg-main: #090a0d;
+      --bg-card: #111318;
+      --bg-card-2: #161920;
+      --bg-input: #1b1f28;
+      --border: #262b36;
+      --border-gold: rgba(245, 196, 48, 0.42);
+      --gold: #f5c430;
+      --gold-soft: rgba(245, 196, 48, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #151822 0%, var(--bg-main) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Top Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #3a4152;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 196, 48, 0.08);
+      color: var(--gold);
+      border-color: var(--border-gold);
+      box-shadow: 0 0 0 1px rgba(245, 196, 48, 0.15) inset;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card.gold-border {
+      border-color: var(--border-gold);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111318;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #07130b;
+    }
+
+    .btn-green:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: #3d4557;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border-gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-paid {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-pending {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .badge-overdue {
+      background: var(--red-soft);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .badge-disc {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+    }
+
+    .kpi-box.highlight {
+      border-color: var(--border-gold);
+      background: linear-gradient(180deg, rgba(245, 196, 48, 0.07) 0%, var(--bg-card-2) 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: #f87171; }
+    .text-gold { color: var(--gold); }
+    .text-blue { color: var(--blue); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      background: var(--bg-card-2);
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(38, 43, 54, 0.65);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    /* Compact Tariff Form */
+    .tariff-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* Cashflow & Donut Chart */
+    .cash-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .donut-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 8px 0;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 26px;
+    }
+
+    .donut-center-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .donut-center-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .donut-center-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .category-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cat-tile {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-dot-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-pct {
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-align: right;
+    }
+
+    .cat-amt {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .bars-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .bar-month-row {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+
+    .bar-month-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 9px;
+      background: #232834;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill-in {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+    }
+
+    .bar-fill-out {
+      height: 100%;
+      background: var(--red);
+      border-radius: 999px;
+    }
+
+    .tooltip-box {
+      position: fixed;
+      z-index: 999;
+      background: #0b0d12;
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      pointer-events: none;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .info-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .placeholder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Navegación de Pestañas -->
+    <nav class="tabs-bar" aria-label="Secciones del panel">
+      <button class="tab-btn" data-tab="horarios">🕒 Horarios &amp; Cupos</button>
+      <button class="tab-btn" data-tab="caja">💰 Flujo de Caja &amp; Reporte</button>
+      <button class="tab-btn active" data-tab="cuotas">💳 Control de Cuotas &amp; Tarifas</button>
+      <button class="tab-btn" data-tab="wod">📋 WOD, Avisos, Feriado &amp; QR</button>
+    </nav>
+
+    <!-- =========================================================
+         PESTAÑA 3: CONTROL DE CUOTAS (ARRIBA) & TARIFAS (ABAJO)
+    ========================================================== -->
+    <section id="tab-cuotas" class="tab-panel active">
+      <!-- 1) CONTROL DE CUOTAS ARRIBA -->
+      <div class="card gold-border">
+        <div class="card-header">
+          <div>
+            <div class="card-title">💳 Control de Cuotas Mensuales</div>
+            <div class="card-subtitle">
+              Vencimiento fijo: <strong>día 07 de cada mes</strong>. Los descuentos individuales se aplican sobre la tarifa vigente del período.
+            </div>
+          </div>
+          <div class="controls-row">
+            <select id="cuotas-periodo-select" aria-label="Seleccionar período de cuotas"></select>
+            <select id="cuotas-estado-filter" aria-label="Filtrar por estado">
+              <option value="todos">Todos los estados</option>
+              <option value="pagado">Pagados</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="vencido">Vencidos</option>
+              <option value="con_descuento">Con descuento individual</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-demo">↺ Restablecer datos</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="cuotas-kpis"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Plan / Turno</th>
+                <th>Tarifa Base</th>
+                <th>Desc. Individual</th>
+                <th>A Pagar</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cuotas-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2) TABLA DE TARIFAS MENSUALES COMPACTA ABAJO -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📅 Tarifa Base &amp; Variaciones Mensuales</div>
+            <div class="card-subtitle">
+              Define el precio fijo base y, cuando haya variación, carga el nuevo monto con <strong>A partir de:</strong>. Regirá de forma definitiva desde ese período hasta una nueva carga.
+            </div>
+          </div>
+          <div class="pill" id="tarifa-vigente-pill">Tarifa vigente: Gs. 100.000</div>
+        </div>
+
+        <form id="form-variacion-tarifa" class="tariff-form-grid">
+          <div class="field-group">
+            <label class="field-label" for="nuevo-precio-base">Precio / Nuevo Monto (Gs.)</label>
+            <input type="number" id="nuevo-precio-base" min="1000" step="1000" placeholder="Ej: 120000" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="a-partir-de-periodo">A partir de:</label>
+            <select id="a-partir-de-periodo" required></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="motivo-variacion">Motivo / Nota (opcional)</label>
+            <input type="text" id="motivo-variacion" placeholder="Ej: Ajuste semestral / Tarifa definitiva" />
+          </div>
+
+          <div class="field-group">
+            <button type="submit" class="btn btn-gold">💾 Guardar Nueva Tarifa</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>A partir de</th>
+                <th>Monto Base Vigente</th>
+                <th>Regla de Vigencia</th>
+                <th>Nota / Motivo</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tarifas-vigencias-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 2: FLUJO DE CAJA & REPORTE ESTADÍSTICO
+    ========================================================== -->
+    <section id="tab-caja" class="tab-panel">
+      <!-- Registro de Movimiento de Caja -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧾 Registro de Movimiento de Caja</div>
+            <div class="card-subtitle">
+              Carga ingresos y egresos diarios. Al registrar una cuota cobrada o un movimiento aquí, el reporte estadístico se actualiza al instante.
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="btn-toggle-movimientos">👁 Ver / Ocultar últimos movimientos</button>
+        </div>
+
+        <form id="form-movimiento-caja" class="cash-form-grid">
+          <div class="field-group">
+            <label class="field-label" for="mov-tipo">Tipo</label>
+            <select id="mov-tipo">
+              <option value="ingreso">Ingreso (+)</option>
+              <option value="egreso">Egreso (-)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mov-categoria">Categoría</label>
+            <select id="mov-categoria">
+              <option value="Cuotas Mensuales">Cuotas Mensuales</option>
+              <option value="Adelanto de Cuotas">Adelanto de Cuotas</option>
+              <option value="Suplementos / Bebidas">Suplementos / Bebidas</option>
+              <option value="Alquiler / Servicios">Alquiler / Servicios</option>
+              <option value="Equipamiento / Mantenimiento">Equipamiento / Mantenimiento</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mov-monto">Monto (Gs.)</label>
+            <input type="number" id="mov-monto" min="1000" step="1000" placeholder="Ej: 100000" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mov-mes">Período</label>
+            <select id="mov-mes"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mov-detalle">Detalle</label>
+            <input type="text" id="mov-detalle" placeholder="Ej: Cuota Ene o factura ANDE" />
+          </div>
+
+          <div class="field-group">
+            <button type="submit" class="btn btn-green">＋ Registrar</button>
+          </div>
+        </form>
+
+        <div id="movimientos-lista-wrap" class="table-wrap" style="display: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Período</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>Detalle</th>
+                <th>Monto</th>
+                <th>Quitar</th>
+              </tr>
+            </thead>
+            <tbody id="movimientos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reporte Dinámico de Movimiento de Caja (Estadístico / Torta) -->
+      <div class="card gold-border">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 Reporte Dinámico de Movimiento de Caja</div>
+            <div class="card-subtitle">
+              Visualización estadística tipo torta/dona, porcentaje por categoría, total analizado y evolución mensual.
+            </div>
+          </div>
+          <div class="controls-row">
+            <select id="reporte-periodo-select" aria-label="Filtrar reporte por período"></select>
+            <select id="reporte-modo-select" aria-label="Modo del gráfico de torta">
+              <option value="todos">Torta: Todas las Categorías</option>
+              <option value="ingreso">Torta: Solo Ingresos</option>
+              <option value="egreso">Torta: Solo Egresos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="reporte-kpis"></div>
+
+        <div class="analytics-grid">
+          <!-- Gráfico de Torta / Dona -->
+          <div class="card" style="margin-bottom: 0; background: var(--bg-card-2);">
+            <div class="card-header" style="margin-bottom: 8px;">
+              <div>
+                <div class="card-title" style="font-size: 1rem;">🍩 Distribución por Categoría</div>
+                <div class="card-subtitle">Pasa el cursor sobre cada porción para ver monto y %</div>
+              </div>
+              <div class="pill" id="donut-total-pill">Total: Gs. 0</div>
+            </div>
+
+            <div class="donut-layout">
+              <div class="donut-wrap">
+                <svg id="donut-svg" width="230" height="230" viewBox="0 0 230 230"></svg>
+                <div class="donut-center">
+                  <div class="donut-center-label" id="donut-center-label">TOTAL ANALIZADO</div>
+                  <div class="donut-center-value" id="donut-center-value">Gs. 0</div>
+                  <div class="donut-center-sub" id="donut-center-sub">100% distribuido</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="category-summary-grid" id="donut-legend-grid"></div>
+          </div>
+
+          <!-- Evolución Mensual Comparativa -->
+          <div class="card" style="margin-bottom: 0; background: var(--bg-card-2);">
+            <div class="card-header" style="margin-bottom: 8px;">
+              <div>
+                <div class="card-title" style="font-size: 1rem;">📈 Evolución Mensual: Ingresos vs. Egresos</div>
+                <div class="card-subtitle">Comparativa del flujo de caja por período</div>
+              </div>
+              <span class="info-note">En Guaraníes (Gs.)</span>
+            </div>
+
+            <div class="bars-container" id="monthly-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 1: HORARIOS & CUPOS
+    ========================================================== -->
+    <section id="tab-horarios" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🕒 Horarios &amp; Cupos</div>
+            <div class="card-subtitle">Distribución de turnos y cupos disponibles del box.</div>
+          </div>
+        </div>
+        <div class="placeholder-grid">
+          <div class="mini-box">
+            <strong>Turno Mañana (06:00 - 10:00)</strong>
+            <p class="info-note" style="margin-top: 6px;">Cupo ocupado: 16 / 20 atletas · Disponibles: 4</p>
+          </div>
+          <div class="mini-box">
+            <strong>Turno Tarde (16:00 - 19:00)</strong>
+            <p class="info-note" style="margin-top: 6px;">Cupo ocupado: 14 / 20 atletas · Disponibles: 6</p>
+          </div>
+          <div class="mini-box">
+            <strong>Turno Noche (19:00 - 21:00)</strong>
+            <p class="info-note" style="margin-top: 6px;">Cupo ocupado: 19 / 20 atletas · Disponibles: 1</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 4: WOD, AVISOS, FERIADO & QR
+    ========================================================== -->
+    <section id="tab-wod" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 WOD, Avisos, Feriado &amp; QR</div>
+            <div class="card-subtitle">Programación diaria, comunicados del box y acceso rápido.</div>
+          </div>
+        </div>
+        <div class="placeholder-grid">
+          <div class="mini-box">
+            <strong>WOD del Día</strong>
+            <p class="info-note" style="margin-top: 6px;">AMRAP 18': 12 Wall Balls · 9 Kettlebell Swings · 6 Burpees over Bar.</p>
+          </div>
+          <div class="mini-box">
+            <strong>Aviso de Vencimiento</strong>
+            <p class="info-note" style="margin-top: 6px;">Recordatorio general: vencimiento de cuotas los días 07 de cada mes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="chart-tooltip" class="tooltip-box"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "elite_training_index_v2";
+
+    const PERIODOS = [
+      { key: "2026-11", label: "Noviembre 2026", short: "Nov 2026" },
+      { key: "2026-12", label: "Diciembre 2026", short: "Dic 2026" },
+      { key: "2027-01", label: "Enero 2027", short: "Ene 2027" },
+      { key: "2027-02", label: "Febrero 2027", short: "Feb 2027" },
+      { key: "2027-03", label: "Marzo 2027", short: "Mar 2027" },
+      { key: "2027-04", label: "Abril 2027", short: "Abr 2027" }
+    ];
+
+    const CATEGORY_COLORS = {
+      "Cuotas Mensuales": "#22c55e",
+      "Adelanto de Cuotas": "#38bdf8",
+      "Suplementos / Bebidas": "#a855f7",
+      "Alquiler / Servicios": "#ef4444",
+      "Equipamiento / Mantenimiento": "#f59e0b"
+    };
+
+    function getDefaultState() {
+      return {
+        // Vigencias escalonadas: cada entrada rige desde "fromPeriod" hasta la siguiente variación
+        tariffRules: [
+          {
+            id: "rule-init",
+            fromPeriod: "2026-11",
+            amount: 100000,
+            note: "Tarifa base inicial (vencimiento día 07)"
+          }
+        ],
+        // Descuentos individuales por socio:
+        // type: 'none' | 'percent' | 'fixed'
+        members: [
+          { id: "m1", name: "Mateo Benítez", plan: "Full Box · 07:00", discountType: "none", discountValue: 0 },
+          { id: "m2", name: "Valentina Rojas", plan: "3x Semana · 18:00", discountType: "percent", discountValue: 15 },
+          { id: "m3", name: "Lucas Giménez", plan: "Full Box · 19:00", discountType: "fixed", discountValue: 20000 },
+          { id: "m4", name: "Camila Duarte", plan: "Full Box · 08:00", discountType: "none", discountValue: 0 },
+          { id: "m5", name: "Sebastián Ayala", plan: "Open + WOD · 17:00", discountType: "percent", discountValue: 10 }
+        ],
+        // Pagos registrados por clave `${periodKey}__${memberId}`
+        payments: {
+          "2027-01__m1": true,
+          "2027-01__m4": true,
+          "2026-12__m1": true,
+          "2026-12__m2": true,
+          "2026-12__m3": true,
+          "2026-12__m4": true,
+          "2026-12__m5": true
+        },
+        movements: [
+          { id: "mv1", period: "2026-11", type: "ingreso", category: "Cuotas Mensuales", detail: "Cuotas Noviembre", amount: 1550000 },
+          { id: "mv2", period: "2026-11", type: "ingreso", category: "Suplementos / Bebidas", detail: "Venta barra proteica", amount: 390000 },
+          { id: "mv3", period: "2026-11", type: "egreso", category: "Alquiler / Servicios", detail: "Alquiler y ANDE Nov", amount: 950000 },
+
+          { id: "mv4", period: "2026-12", type: "ingreso", category: "Cuotas Mensuales", detail: "Cuotas Diciembre", amount: 1850000 },
+          { id: "mv5", period: "2026-12", type: "ingreso", category: "Adelanto de Cuotas", detail: "Adelantos Ene 2027", amount: 420000 },
+          { id: "mv6", period: "2026-12", type: "egreso", category: "Alquiler / Servicios", detail: "Alquiler y servicios Dic", amount: 950000 },
+          { id: "mv7", period: "2026-12", type: "egreso", category: "Equipamiento / Mantenimiento", detail: "Discos y magnesio", amount: 140000 },
+
+          { id: "mv8", period: "2027-01", type: "ingreso", category: "Cuotas Mensuales", detail: "Cobros Enero 2027", amount: 1850000 },
+          { id: "mv9", period: "2027-01", type: "ingreso", category: "Adelanto de Cuotas", detail: "Pagos anticipados", amount: 480000 },
+          { id: "mv10", period: "2027-01", type: "ingreso", category: "Suplementos / Bebidas", detail: "Bebidas isotónicas y whey", amount: 310000 },
+          { id: "mv11", period: "2027-01", type: "ingreso", category: "Equipamiento / Mantenimiento", detail: "Pase invitado / taller", amount: 240000 },
+          { id: "mv12", period: "2027-01", type: "egreso", category: "Alquiler / Servicios", detail: "Alquiler + Luz + Agua", amount: 950000 },
+          { id: "mv13", period: "2027-01", type: "egreso", category: "Equipamiento / Mantenimiento", detail: "Mantenimiento barras", amount: 230000 }
+        ],
+        activePeriod: "2027-01",
+        reportPeriod: "2027-01",
+        reportMode: "todos"
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatGs(num) {
+      const val = Math.round(Number(num) || 0);
+      return "Gs. " + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function getPeriodInfo(key) {
+      return PERIODOS.find((p) => p.key === key) || PERIODOS[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Devuelve la tarifa base vigente para un período dado (por orden cronológico de "fromPeriod")
+    function getTarifaForPeriod(periodKey) {
+      const sorted = [...state.tariffRules].sort((a, b) => a.fromPeriod.localeCompare(b.fromPeriod));
+      let current = sorted[0] ? sorted[0].amount : 100000;
+      for (const rule of sorted) {
+        if (rule.fromPeriod <= periodKey) {
+          current = rule.amount;
+        }
+      }
+      return current;
+    }
+
+    function calcMemberDue(member, baseAmount) {
+      let discountGs = 0;
+      let label = "Sin descuento";
+      if (member.discountType === "percent") {
+        discountGs = Math.round((baseAmount * member.discountValue) / 100);
+        label = `${member.discountValue}% (-${formatGs(discountGs)})`;
+      } else if (member.discountType === "fixed") {
+        discountGs = Math.min(baseAmount, member.discountValue);
+        label = `-${formatGs(discountGs)}`;
+      }
+      const finalAmount = Math.max(0, baseAmount - discountGs);
+      return { discountGs, label, finalAmount };
+    }
+
+    // =========================================================
+    // RENDER CONTROL DE CUOTAS & TARIFAS
+    // =========================================================
+    function renderPeriodSelects() {
+      const cuotaSel = document.getElementById("cuotas-periodo-select");
+      const partirSel = document.getElementById("a-partir-de-periodo");
+      const movSel = document.getElementById("mov-mes");
+      const repSel = document.getElementById("reporte-periodo-select");
+
+      cuotaSel.innerHTML = PERIODOS.map(
+        (p) => `<option value="${p.key}" ${p.key === state.activePeriod ? "selected" : ""}>${p.label}</option>`
+      ).join("");
+
+      partirSel.innerHTML = PERIODOS.map(
+        (p) => `<option value="${p.key}" ${p.key === "2027-01" ? "selected" : ""}>${p.label}</option>`
+      ).join("");
+
+      movSel.innerHTML = PERIODOS.map(
+        (p) => `<option value="${p.key}" ${p.key === state.reportPeriod ? "selected" : ""}>${p.label}</option>`
+      ).join("");
+
+      repSel.innerHTML =
+        `<option value="todos" ${state.reportPeriod === "todos" ? "selected" : ""}>Todos los períodos</option>` +
+        PERIODOS.map(
+          (p) => `<option value="${p.key}" ${p.key === state.reportPeriod ? "selected" : ""}>Este Mes (${p.short})</option>`
+        ).join("");
+
+      document.getElementById("reporte-modo-select").value = state.reportMode;
+    }
+
+    function renderCuotas() {
+      const periodKey = state.activePeriod;
+      const periodInfo = getPeriodInfo(periodKey);
+      const filter = document.getElementById("cuotas-estado-filter").value;
+      const baseRate = getTarifaForPeriod(periodKey);
+
+      // Consideramos vencido si es un período anterior a Ene 2027 y no está pagado (ejemplo visual claro)
+      const isPastPeriod = periodKey < "2027-01";
+
+      const rows = state.members.map((m) => {
+        const paid = Boolean(state.payments[`${periodKey}__${m.id}`]);
+        const calc = calcMemberDue(m, baseRate);
+        const status = paid ? "pagado" : isPastPeriod ? "vencido" : "pendiente";
+        const hasDiscount = m.discountType !== "none" && m.discountValue > 0;
+        return { member: m, paid, calc, status, hasDiscount };
+      });
+
+      const totalFacturable = rows.reduce((acc, r) => acc + r.calc.finalAmount, 0);
+      const totalCobrado = rows.filter((r) => r.paid).reduce((acc, r) => acc + r.calc.finalAmount, 0);
+      const totalPendiente = totalFacturable - totalCobrado;
+      const pagadosCount = rows.filter((r) => r.paid).length;
+
+      document.getElementById("cuotas-kpis").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Tarifa Base (${periodInfo.short})</span></div>
+          <div class="kpi-value text-gold">${formatGs(baseRate)}</div>
+          <div class="kpi-sub">Vencimiento fijo: día 07</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Cobrado en el Período</span></div>
+          <div class="kpi-value text-green">${formatGs(totalCobrado)}</div>
+          <div class="kpi-sub">${pagadosCount} de ${rows.length} socios al día</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Pendiente de Cobro</span></div>
+          <div class="kpi-value text-red">${formatGs(totalPendiente)}</div>
+          <div class="kpi-sub">Con descuentos individuales aplicados</div>
+        </div>
+        <div class="kpi-box highlight">
+          <div class="kpi-label"><span>Proyección Neta</span></div>
+          <div class="kpi-value">${formatGs(totalFacturable)}</div>
+          <div class="kpi-sub">${rows.filter((r) => r.hasDiscount).length} socios con descuento</div>
+        </div>
+      `;
+
+      const filteredRows = rows.filter((r) => {
+        if (filter === "todos") return true;
+        if (filter === "con_descuento") return r.hasDiscount;
+        return r.status === filter;
+      });
+
+      const tbody = document.getElementById("cuotas-tbody");
+      tbody.innerHTML = filteredRows
+        .map(({ member, paid, calc, status, hasDiscount }) => {
+          const badgeHtml =
+            status === "pagado"
+              ? `<span class="badge badge-paid">Pagado</span>`
+              : status === "vencido"
+              ? `<span class="badge badge-overdue">Vencido</span>`
+              : `<span class="badge badge-pending">Pendiente</span>`;
+
+          const discBadge = hasDiscount
+            ? `<span class="badge badge-disc">${calc.label}</span>`
+            : `<span class="info-note">—</span>`;
+
+          return `
+            <tr>
+              <td><strong>${member.name}</strong></td>
+              <td class="info-note">${member.plan}</td>
+              <td>${formatGs(baseRate)}</td>
+              <td>${discBadge}</td>
+              <td><strong>${formatGs(calc.finalAmount)}</strong></td>
+              <td class="info-note">07/${periodKey.split("-")[1]}/${periodKey.split("-")[0]}</td>
+              <td>${badgeHtml}</td>
+              <td>
+                <button class="btn btn-sm ${paid ? "btn-ghost" : "btn-green"}" onclick="toggleMemberPayment('${member.id}')">
+                  ${paid ? "Desmarcar" : "✓ Cobrar"}
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    window.toggleMemberPayment = function (memberId) {
+      const key = `${state.activePeriod}__${memberId}`;
+      const willPay = !state.payments[key];
+      state.payments[key] = willPay;
+
+      const member = state.members.find((m) => m.id === memberId);
+      const baseRate = getTarifaForPeriod(state.activePeriod);
+      const calc = calcMemberDue(member, baseRate);
+
+      if (willPay) {
+        state.movements.unshift({
+          id: "mv-" + Date.now(),
+          period: state.activePeriod,
+          type: "ingreso",
+          category: "Cuotas Mensuales",
+          detail: `Cuota ${member.name} (${getPeriodInfo(state.activePeriod).short})`,
+          amount: calc.finalAmount
+        });
+        showToast(`Cobro registrado: ${member.name} (${formatGs(calc.finalAmount)})`);
+      } else {
+        showToast(`Pago desmarcado para ${member.name}`);
+      }
+
+      saveState();
+      renderAll();
+    };
+
+    function renderTarifas() {
+      const sorted = [...state.tariffRules].sort((a, b) => a.fromPeriod.localeCompare(b.fromPeriod));
+      const activeRate = getTarifaForPeriod(state.activePeriod);
+      document.getElementById("tarifa-vigente-pill").textContent =
+        `Tarifa ${getPeriodInfo(state.activePeriod).short}: ${formatGs(activeRate)}`;
+
+      const tbody = document.getElementById("tarifas-vigencias-tbody");
+      tbody.innerHTML = sorted
+        .map((rule, idx) => {
+          const fromInfo = getPeriodInfo(rule.fromPeriod);
+          const nextRule = sorted[idx + 1];
+          const vigenciaText = nextRule
+            ? `Hasta antes de ${getPeriodInfo(nextRule.fromPeriod).label}`
+            : "Definitiva hasta nueva carga";
+
+          const canDelete = sorted.length > 1 && rule.id !== "rule-init";
+
+          return `
+            <tr>
+              <td><strong>A partir de ${fromInfo.label}</strong></td>
+              <td><span class="text-gold" style="font-weight:800;">${formatGs(rule.amount)}</span></td>
+              <td class="info-note">${vigenciaText}</td>
+              <td class="info-note">${rule.note || "—"}</td>
+              <td>
+                ${
+                  canDelete
+                    ? `<button class="btn btn-ghost btn-sm" onclick="removeTariffRule('${rule.id}')">Quitar</button>`
+                    : `<span class="info-note">Base</span>`
+                }
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    window.removeTariffRule = function (ruleId) {
+      state.tariffRules = state.tariffRules.filter((r) => r.id !== ruleId);
+      saveState();
+      renderAll();
+      showToast("Variación de tarifa eliminada");
+    };
+
+    document.getElementById("form-variacion-tarifa").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("nuevo-precio-base").value);
+      const fromPeriod = document.getElementById("a-partir-de-periodo").value;
+      const note = document.getElementById("motivo-variacion").value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      const existingIdx = state.tariffRules.findIndex((r) => r.fromPeriod === fromPeriod);
+      const newRule = {
+        id: existingIdx >= 0 ? state.tariffRules[existingIdx].id : "rule-" + Date.now(),
+        fromPeriod,
+        amount,
+        note: note || `Vigencia definitiva a partir de ${getPeriodInfo(fromPeriod).label}`
+      };
+
+      if (existingIdx >= 0) {
+        state.tariffRules[existingIdx] = newRule;
+      } else {
+        state.tariffRules.push(newRule);
+      }
+
+      document.getElementById("nuevo-precio-base").value = "";
+      document.getElementById("motivo-variacion").value = "";
+      saveState();
+      renderAll();
+      showToast(`Tarifa ${formatGs(amount)} cargada a partir de ${getPeriodInfo(fromPeriod).label}`);
+    });
+
+    // =========================================================
+    // RENDER FLUJO DE CAJA & REPORTE ESTADÍSTICO (TORTA / DONA)
+    // =========================================================
+    function renderCajaYReporte() {
+      const repPeriod = state.reportPeriod;
+      const repMode = state.reportMode;
+
+      const filteredMovs =
+        repPeriod === "todos"
+          ? state.movements
+          : state.movements.filter((m) => m.period === repPeriod);
+
+      const ingresosList = filteredMovs.filter((m) => m.type === "ingreso");
+      const egresosList = filteredMovs.filter((m) => m.type === "egreso");
+
+      const totalIngresos = ingresosList.reduce((a, b) => a + b.amount, 0);
+      const totalEgresos = egresosList.reduce((a, b) => a + b.amount, 0);
+      const balanceNeto = totalIngresos - totalEgresos;
+      const margenPct = totalIngresos > 0 ? Math.round((balanceNeto / totalIngresos) * 100) : 0;
+      const ticketPromedio = ingresosList.length > 0 ? Math.round(totalIngresos / ingresosList.length) : 0;
+
+      document.getElementById("reporte-kpis").innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Total Ingresos</span></div>
+          <div class="kpi-value text-green">${formatGs(totalIngresos)}</div>
+          <div class="kpi-sub">${ingresosList.length} movimientos de ingreso</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Total Egresos</span></div>
+          <div class="kpi-value text-red">${formatGs(totalEgresos)}</div>
+          <div class="kpi-sub">${egresosList.length} movimientos de egreso</div>
+        </div>
+        <div class="kpi-box highlight">
+          <div class="kpi-label">
+            <span>Balance Neto</span>
+            <span class="badge badge-paid">${margenPct >= 0 ? "+" : ""}${margenPct}% margen</span>
+          </div>
+          <div class="kpi-value text-gold">${formatGs(balanceNeto)}</div>
+          <div class="kpi-sub">Resultado limpio del período</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label"><span>Ticket Promedio Ingreso</span></div>
+          <div class="kpi-value text-blue">${formatGs(ticketPromedio)}</div>
+          <div class="kpi-sub">Promedio por ingreso registrado</div>
+        </div>
+      `;
+
+      // Agrupar por categoría según modo de torta
+      const chartMovs =
+        repMode === "todos"
+          ? filteredMovs
+          : filteredMovs.filter((m) => m.type === repMode);
+
+      const byCatMap = {};
+      for (const m of chartMovs) {
+        byCatMap[m.category] = (byCatMap[m.category] || 0) + m.amount;
+      }
+
+      const slices = Object.entries(byCatMap)
+        .map(([category, amount]) => ({
+          category,
+          amount,
+          color: CATEGORY_COLORS[category] || "#f5c430"
+        }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const totalChart = slices.reduce((acc, s) => acc + s.amount, 0);
+
+      document.getElementById("donut-total-pill").textContent = `Total: ${formatGs(totalChart)}`;
+      document.getElementById("donut-center-label").textContent =
+        repMode === "todos" ? "TOTAL ANALIZADO" : repMode === "ingreso" ? "TOTAL INGRESOS" : "TOTAL EGRESOS";
+      document.getElementById("donut-center-value").textContent = formatGs(totalChart);
+      document.getElementById("donut-center-sub").textContent =
+        slices.length > 0 ? `${slices.length} categorías` : "Sin movimientos";
+
+      renderDonutSvg(slices, totalChart);
+      renderDonutLegend(slices, totalChart);
+      renderMonthlyBars();
+      renderMovimientosTabla(filteredMovs);
+    }
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function describeArc(cx, cy, outerR, innerR, startAngle, endAngle) {
+      const sweep = Math.min(endAngle - startAngle, 359.999);
+      const largeArc = sweep > 180 ? 1 : 0;
+      const p1 = polarToCartesian(cx, cy, outerR, startAngle);
+      const p2 = polarToCartesian(cx, cy, outerR, startAngle + sweep);
+      const p3 = polarToCartesian(cx, cy, innerR, startAngle + sweep);
+      const p4 = polarToCartesian(cx, cy, innerR, startAngle);
+
+      return [
+        `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+        `A ${outerR} ${outerR} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+        `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+        `A ${innerR} ${innerR} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+        "Z"
+      ].join(" ");
+    }
+
+    function renderDonutSvg(slices, total) {
+      const svg = document.getElementById("donut-svg");
+      const tooltip = document.getElementById("chart-tooltip");
+      const cx = 115;
+      const cy = 115;
+      const outerR = 98;
+      const innerR = 62;
+
+      if (!slices.length || total <= 0) {
+        svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${(outerR + innerR) / 2}" fill="none" stroke="#262b36" stroke-width="${outerR - innerR}" />`;
+        return;
+      }
+
+      let currentAngle = 0;
+      svg.innerHTML = slices
+        .map((s) => {
+          const pct = (s.amount / total) * 100;
+          const angleSpan = (s.amount / total) * 360;
+          const pathData = describeArc(cx, cy, outerR, innerR, currentAngle, currentAngle + angleSpan);
+          currentAngle += angleSpan;
+
+          return `
+            <path
+              d="${pathData}"
+              fill="${s.color}"
+              stroke="#161920"
+              stroke-width="2"
+              style="cursor: pointer; transition: opacity 0.15s ease;"
+              onmousemove="showSliceTooltip(event, '${s.category.replace(/'/g, "\'")}', ${s.amount}, ${pct.toFixed(1)})"
+              onmouseleave="hideSliceTooltip()"
+            />
+          `;
+        })
+        .join("");
+
+      window.showSliceTooltip = function (e, cat, amt, pct) {
+        tooltip.style.display = "block";
+        tooltip.style.left = e.clientX + 14 + "px";
+        tooltip.style.top = e.clientY + 14 + "px";
+        tooltip.innerHTML = `<strong>${cat}</strong><br/>Monto: <span class="text-gold">${formatGs(amt)}</span><br/>Participación: <strong>${pct}%</strong>`;
+      };
+
+      window.hideSliceTooltip = function () {
+        tooltip.style.display = "none";
+      };
+    }
+
+    function renderDonutLegend(slices, total) {
+      const grid = document.getElementById("donut-legend-grid");
+      if (!slices.length || total <= 0) {
+        grid.innerHTML = `<div class="info-note">No hay datos para mostrar en este filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = slices
+        .map((s) => {
+          const pct = ((s.amount / total) * 100).toFixed(1);
+          return `
+            <div class="cat-tile">
+              <div class="cat-dot-name">
+                <span class="dot" style="background:${s.color}"></span>
+                <span>${s.category}</span>
+              </div>
+              <div>
+                <div class="cat-pct">${pct}%</div>
+                <div class="cat-amt">${formatGs(s.amount)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMonthlyBars() {
+      const container = document.getElementById("monthly-bars");
+      const monthsData = PERIODOS.slice(0, 4).map((p) => {
+        const movs = state.movements.filter((m) => m.period === p.key);
+        const ing = movs.filter((m) => m.type === "ingreso").reduce((a, b) => a + b.amount, 0);
+        const egr = movs.filter((m) => m.type === "egreso").reduce((a, b) => a + b.amount, 0);
+        return { ...p, ing, egr };
+      });
+
+      const maxVal = Math.max(1, ...monthsData.flatMap((m) => [m.ing, m.egr]));
+
+      container.innerHTML = monthsData
+        .map((m) => {
+          const ingPct = Math.min(100, Math.round((m.ing / maxVal) * 100));
+          const egrPct = Math.min(100, Math.round((m.egr / maxVal) * 100));
+          return `
+            <div class="bar-month-row">
+              <div class="bar-month-header">
+                <span>${m.short}</span>
+                <span>
+                  <span class="text-green">+${formatGs(m.ing)}</span> ·
+                  <span class="text-red">-${formatGs(m.egr)}</span>
+                </span>
+              </div>
+              <div class="bar-track" title="Ingresos: ${formatGs(m.ing)}">
+                <div class="bar-fill-in" style="width:${ingPct}%"></div>
+              </div>
+              <div class="bar-track" style="margin-bottom:0;" title="Egresos: ${formatGs(m.egr)}">
+                <div class="bar-fill-out" style="width:${egrPct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMovimientosTabla(list) {
+      const tbody = document.getElementById("movimientos-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="info-note">Sin movimientos en este período.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .slice(0, 15)
+        .map((m) => {
+          const isIn = m.type === "ingreso";
+          return `
+            <tr>
+              <td>${getPeriodInfo(m.period).short}</td>
+              <td><span class="badge ${isIn ? "badge-paid" : "badge-overdue"}">${isIn ? "Ingreso" : "Egreso"}</span></td>
+              <td>${m.category}</td>
+              <td class="info-note">${m.detail || "—"}</td>
+              <td><strong class="${isIn ? "text-green" : "text-red"}">${isIn ? "+" : "-"}${formatGs(m.amount)}</strong></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="deleteMovement('${m.id}')">✕</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    window.deleteMovement = function (id) {
+      state.movements = state.movements.filter((m) => m.id !== id);
+      saveState();
+      renderCajaYReporte();
+      showToast("Movimiento eliminado");
+    };
+
+    document.getElementById("form-movimiento-caja").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = document.getElementById("mov-tipo").value;
+      const category = document.getElementById("mov-categoria").value;
+      const amount = Number(document.getElementById("mov-monto").value);
+      const period = document.getElementById("mov-mes").value;
+      const detail = document.getElementById("mov-detalle").value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      state.movements.unshift({
+        id: "mv-" + Date.now(),
+        period,
+        type,
+        category,
+        detail: detail || category,
+        amount
+      });
+
+      document.getElementById("mov-monto").value = "";
+      document.getElementById("mov-detalle").value = "";
+      document.getElementById("movimientos-lista-wrap").style.display = "block";
+      saveState();
+      renderCajaYReporte();
+      showToast("Movimiento registrado en caja");
+    });
+
+    document.getElementById("btn-toggle-movimientos").addEventListener("click", () => {
+      const wrap = document.getElementById("movimientos-lista-wrap");
+      wrap.style.display = wrap.style.display === "none" ? "block" : "none";
+    });
+
+    // =========================================================
+    // NAVEGACIÓN DE PESTAÑAS Y FILTROS
+    // =========================================================
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("cuotas-periodo-select").addEventListener("change", (e) => {
+      state.activePeriod = e.target.value;
+      saveState();
+      renderCuotas();
+      renderTarifas();
+    });
+
+    document.getElementById("cuotas-estado-filter").addEventListener("change", renderCuotas);
+
+    document.getElementById("reporte-periodo-select").addEventListener("change", (e) => {
+      state.reportPeriod = e.target.value;
+      saveState();
+      renderCajaYReporte();
+    });
+
+    document.getElementById("reporte-modo-select").addEventListener("change", (e) => {
+      state.reportMode = e.target.value;
+      saveState();
+      renderCajaYReporte();
+    });
+
+    document.getElementById("btn-reset-demo").addEventListener("click", () => {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast("Datos restablecidos");
+    });
+
+    function renderAll() {
+      renderPeriodSelects();
+      renderCuotas();
+      renderTarifas();
+      renderCajaYReporte();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
