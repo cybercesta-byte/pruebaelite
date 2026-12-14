@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Training — Functional Training Web App</title>
+  <!-- Librería oficial para lectura real de QR con cámara -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121215;
+      --card-2: #18181d;
+      --border: #27272a;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --blue: #38bdf8;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* AUTH & VERIFICACIÓN */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.12), transparent 55%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.65);
+    }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: var(--yellow); color: #09090b;
+      font-weight: 900; font-size: 24px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.4);
+    }
+    .auth-title { text-align: center; font-size: 22px; font-weight: 900; color: var(--yellow); letter-spacing: 0.6px; }
+    .auth-sub { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; margin-bottom: 22px; }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card-2); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--yellow); color: #09090b; }
+
+    /* APP SHELL */
+    .app-shell {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 56px;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--yellow); color: #09090b;
+      font-weight: 900; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+    .brand h1 { font-size: 20px; font-weight: 900; letter-spacing: 0.6px; color: var(--yellow); }
+    .brand span { font-size: 12px; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 1.2px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .role-switch {
+      display: flex; background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px;
+    }
+    .role-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 800; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    }
+    .role-btn.active { background: var(--yellow); color: #09090b; }
+
+    main { padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+
+    .web-grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start; }
+    .web-grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .web-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+
+    @media (max-width: 960px) {
+      .web-grid-2, .web-grid-equal, .web-grid-3 { grid-template-columns: 1fr; }
+      header, main { padding-left: 16px; padding-right: 16px; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .badge {
+      font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.15); color: var(--yellow); border: 1px solid rgba(250, 204, 21, 0.35);
+      white-space: nowrap;
+    }
+    .badge.green { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .badge.red { background: rgba(239, 68, 68, 0.15); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+    .badge.blue { background: rgba(56, 189, 248, 0.15); color: var(--blue); border-color: rgba(56, 189, 248, 0.4); }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-yellow { background: var(--yellow); color: #09090b; }
+    .btn-yellow:hover:not(:disabled) { background: var(--yellow-dark); }
+    .btn-blue { background: rgba(56, 189, 248, 0.18); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.45); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue); color: #09090b; }
+    .btn-outline { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--yellow); color: var(--yellow); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover:not(:disabled) { background: var(--red); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; }
+
+    label.field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 14px;
+      margin-top: 6px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--yellow); }
+
+    .sub-tabs { display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .sub-tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 11px 22px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .sub-tab:hover { border-color: #3f3f46; color: var(--text); }
+    .sub-tab.active { border-color: var(--yellow); color: var(--yellow); background: rgba(250, 204, 21, 0.1); }
+
+    /* BANNERS DE AVISO DE CUOTA */
+    .alert-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .alert-banner.ok { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+    .alert-banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .alert-banner.due { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+
+    /* Playlist del Viernes */
+    .genre-option {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 12px; margin-bottom: 8px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .genre-option:hover { border-color: var(--yellow); }
+    .genre-option.voted { border-color: var(--yellow); background: rgba(250, 204, 21, 0.12); }
+    .song-pill {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border-radius: 10px; padding: 8px 12px;
+      margin-top: 7px; font-size: 12px;
+    }
+
+    /* Horarios Chips */
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; margin: 14px 0; }
+    .slot-btn {
+      background: var(--card-2); border: 2px solid var(--border); border-radius: 12px;
+      padding: 12px 10px; text-align: center; cursor: pointer; color: var(--text); transition: 0.15s;
+    }
+    .slot-btn strong { display: block; font-size: 15px; }
+    .slot-btn span { font-size: 11px; color: var(--muted); }
+    .slot-btn.confirmed { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+    .slot-btn.confirmed strong { color: var(--green); }
+    .slot-btn.draft { border-color: var(--yellow); background: rgba(250, 204, 21, 0.16); }
+    .slot-btn.draft strong { color: var(--yellow); }
+    .slot-btn.full { opacity: 0.5; cursor: not-allowed; }
+    .slot-btn.locked { cursor: default; }
+
+    .slot-action-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 10px;
+    }
+
+    .slot-admin-bar {
+      display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; align-items: end;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 720px) { .slot-admin-bar { grid-template-columns: 1fr; } }
+
+    .cap-input {
+      width: 68px !important; margin-top: 0 !important; padding: 5px 8px !important;
+      font-size: 13px !important; font-weight: 800; text-align: center;
+    }
+
+    /* WOD */
+    .wod-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    }
+    .wod-item.done { border-color: rgba(250, 204, 21, 0.55); opacity: 0.88; }
+    .wod-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .wod-name { font-weight: 800; font-size: 16px; }
+    .wod-meta { font-size: 13px; color: var(--yellow); font-weight: 700; margin-top: 3px; }
+    .wod-tip { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+    .wod-controls { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+    .wod-controls input { margin-top: 0; width: 140px; padding: 7px 12px; font-size: 13px; }
+
+    /* Profile & 5/5 */
+    .profile-box { display: flex; align-items: center; gap: 18px; }
+    .avatar-wrap {
+      position: relative; width: 82px; height: 82px; border-radius: 50%;
+      background: var(--yellow); color: #09090b; font-weight: 900; font-size: 26px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; border: 3px solid var(--yellow); flex-shrink: 0;
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-badge {
+      position: absolute; bottom: 0; right: 0; left: 0;
+      background: rgba(0,0,0,0.78); color: var(--yellow);
+      font-size: 10px; text-align: center; padding: 3px 0; font-weight: 800;
+    }
+
+    .days-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 18px 0; }
+    .day-circle {
+      padding: 18px 8px; border-radius: 16px; background: var(--card-2);
+      border: 2px solid var(--border); display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .day-circle span { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .day-circle strong { font-size: 20px; margin-top: 4px; }
+    .day-circle.attended { background: rgba(250, 204, 21, 0.16); border-color: var(--yellow); color: var(--yellow); }
+    .day-circle.holiday { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: var(--amber); }
+
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px; }
+    .cal-day {
+      text-align: center; padding: 10px 0; border-radius: 10px; font-size: 13px;
+      background: var(--card-2); color: var(--muted); font-weight: 700;
+    }
+    .cal-day.ok { background: var(--yellow); color: #09090b; font-weight: 900; }
+    .cal-day.hol { background: var(--amber); color: #09090b; font-weight: 900; }
+
+    /* RANKING POPOVER AL PASAR CURSOR */
+    .ranking-item { position: relative; cursor: pointer; }
+    .ranking-popover {
+      display: none;
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 8px);
+      width: 260px;
+      background: #1c1c22;
+      border: 1px solid var(--yellow);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 16px 35px rgba(0,0,0,0.8);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .ranking-item:hover .ranking-popover,
+    .ranking-item:focus .ranking-popover { display: block; }
+
+    /* Cashflow & Pie Chart Report */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .kpi span { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
+    .kpi strong { display: block; font-size: 22px; margin-top: 6px; font-weight: 900; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap;
+    }
+    .row-item:last-child { border-bottom: none; }
+
+    .pie-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) { .pie-layout { grid-template-columns: 1fr; justify-items: center; } }
+
+    .pie-stage {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pie-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+      max-width: 125px;
+    }
+    .pie-center small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .pie-center strong { display: block; font-size: 14px; font-weight: 900; color: var(--yellow); margin-top: 2px; }
+
+    .legend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--yellow); border-radius: 20px;
+      max-width: 480px; width: 100%; padding: 24px; text-align: left;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-box.centered { text-align: center; max-width: 430px; }
+    #qrReaderBox {
+      width: 100%;
+      margin: 14px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--yellow);
+      background: #000;
+      min-height: 240px;
+    }
+
+    .month-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .month-chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.15s;
+    }
+    .month-chip strong { display: block; font-size: 13px; }
+    .month-chip span { color: var(--muted); font-size: 11px; }
+    .month-chip.selected {
+      border-color: var(--yellow);
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--yellow);
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--yellow); color: #09090b; font-weight: 800; font-size: 14px;
+      padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+      z-index: 99; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO DE SESIÓN / REGISTRO / RECUPERAR CLAVE -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">ET</div>
+      <div class="auth-title">ELITE TRAINING</div>
+      <div class="auth-sub">Functional Training • Acceso Exclusivo Socios</div>
+
+      <div class="auth-tabs" id="authTabsBar">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthMode('login')">Iniciar Sesión</button>
+        <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthMode('register')">Crear mi Nick</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label class="field-label">Usuario (Nick) o Correo</label>
+        <input type="text" id="loginUser" placeholder="Tu nick o correo" required />
+
+        <label class="field-label">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" required />
+
+        <div style="text-align: right; margin-top: 8px;">
+          <a href="#" onclick="switchAuthMode('recover'); return false;" style="font-size: 12px; color: var(--yellow); text-decoration: none; font-weight: 700;">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-yellow" style="margin-top: 16px;">Entrar al Box</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 6px;">
+          Crea tu <strong>Nick único</strong> con un <strong>correo real</strong>. Te enviaremos un enlace de validación antes de ingresar.
+        </p>
+
+        <label class="field-label">Nombre y Apellido</label>
+        <input type="text" id="regFullName" placeholder="Tu nombre y apellido" required />
+
+        <label class="field-label">Elige tu Usuario (Nick único)</label>
+        <input type="text" id="regNick" placeholder="Ej. burpee_king" required />
+
+        <label class="field-label">Correo Electrónico Real (Se enviará verificación)</label>
+        <input type="email" id="regEmail" placeholder="tu.correo@ejemplo.com" required />
+
+        <label class="field-label">Crea tu Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres" required />
+
+        <button type="submit" id="registerSubmitBtn" class="btn btn-yellow" style="margin-top: 16px;">Activar mi Perfil Elite</button>
+      </form>
+
+      <form id="recoverForm" class="hidden" onsubmit="handleRecover(event)">
+        <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 6px;">🔑 Recuperar Contraseña</h3>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">
+          Ingresa el correo vinculado a tu cuenta para recibir el enlace de restablecimiento.
+        </p>
+
+        <label class="field-label">Correo Electrónico Registrado</label>
+        <input type="email" id="recEmail" placeholder="tu.correo@ejemplo.com" required />
+
+        <div id="recoverResultBox" class="hidden" style="background: var(--card-2); border: 1px solid var(--yellow); border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 12px;"></div>
+
+        <button type="submit" class="btn btn-yellow" style="margin-top: 14px;">Enviar Enlace de Reseteo</button>
+        <button type="button" class="btn btn-outline" style="margin-top: 8px;" onclick="switchAuthMode('login')">← Volver al inicio de sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1B. PANTALLA DE BLOQUEO POR VERIFICACIÓN DE CORREO O CUENTA SUSPENDIDA -->
+  <div id="gateScreen" class="auth-wrapper hidden">
+    <div class="auth-card" style="text-align: center;">
+      <div class="auth-logo" id="gateLogo">✉️</div>
+      <div class="auth-title" id="gateTitle">VERIFICA TU CORREO</div>
+      <p id="gateMessage" style="font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.55;">
+        Enviamos un enlace de verificación a tu correo electrónico. Haz clic en el enlace para activar tu cuenta.
+      </p>
+
+      <div id="verifyActionsBox" style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-yellow" onclick="recheckEmailVerification()">✓ Ya verifiqué mi correo, ingresar</button>
+        <button class="btn btn-outline" onclick="resendVerificationEmail()">📩 Reenviar enlace de validación</button>
+      </div>
+
+      <button class="btn btn-outline" style="margin-top: 12px;" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- 2. APLICACIÓN PRINCIPAL -->
+  <div id="mainApp" class="app-shell hidden">
+    <header>
+      <div class="brand">
+        <div class="logo">ET</div>
+        <div>
+          <h1>ELITE TRAINING</h1>
+          <span id="headerRoleSubtitle">Functional Training</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="badge" id="loggedUserBadge">@usuario</span>
+        <span class="badge green">● Tiempo real activo</span>
+
+        <div class="role-switch hidden" id="adminToggleSwitch">
+          <button class="role-btn active" id="btnRoleMember" onclick="switchWorkspace('member')">👤 Modo Socio</button>
+          <button class="role-btn" id="btnRoleAdmin" onclick="switchWorkspace('admin')">🛡️ Gestión Gym</button>
+        </div>
+
+        <button class="btn btn-sm btn-outline" onclick="logout()">Salir</button>
+      </div>
+    </header>
+
+    <!-- VISTA SOCIO -->
+    <main id="memberView">
+      <div id="memberFeeBanner" class="alert-banner ok"></div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchMemberTab('wod', this)">🔥 WOD, Horario & Avisos</button>
+        <button class="sub-tab" onclick="switchMemberTab('profile', this)">🏅 Mi Perfil & QR 5/5</button>
+        <button class="sub-tab" onclick="switchMemberTab('motivation', this)">⚡ Motivación, Retos & Playlist</button>
+      </div>
+
+      <section id="tab-wod" class="web-grid-2">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⏰ Reserva tu Horario de Hoy</div>
+                <small id="slotHelperText" style="color: var(--muted);">Selecciona un horario y pulsa Confirmar reserva</small>
+              </div>
+              <span class="badge green" id="myBookedBadge">Sin turno</span>
+            </div>
+            <div class="slots-grid" id="memberSlotsGrid"></div>
+            <div id="slotActionBar" class="slot-action-bar hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏋️ WOD Funcional del Día</div>
+                <small style="color: var(--muted);">Circuito Metabólico • 45 min</small>
+              </div>
+              <span class="badge" id="wodProgress">0/5 Completados</span>
+            </div>
+            <div id="wodList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Tablón de Avisos del Box</div>
+            <span class="badge">En vivo</span>
+          </div>
+          <div id="noticesList"></div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="web-grid-equal hidden">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card">
+            <div class="profile-box">
+              <label class="avatar-wrap" title="Haz clic para subir tu foto de perfil">
+                <span id="avatarInitials">ET</span>
+                <img id="avatarImg" class="hidden" alt="Foto de perfil" />
+                <div class="cam-badge">📷 SUBIR</div>
+                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="uploadPhoto(event)" />
+              </label>
+              <div style="flex: 1;">
+                <h2 style="font-size: 20px; font-weight: 900;" id="profileFullName">Usuario</h2>
+                <p style="font-size: 13px; color: var(--yellow); font-weight: 800;" id="profileNickTag">@nick</p>
+                <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">Correo: <span id="profileEmailText">correo@ejemplo.com</span></p>
+                <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">Vencimiento de cuota: <strong id="profileDueDateText" style="color: var(--text);">Pendiente de pago</strong></p>
+                <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                  <span class="badge green" id="profileFeePill">Al día</span>
+                  <span class="badge" id="profileRolePill">Socio</span>
+                  <button class="btn btn-sm btn-outline" onclick="toggleEditProfileForm()">✏️ Editar Datos</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="editProfileBox" class="hidden" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+              <strong style="font-size: 13px; color: var(--yellow);">Editar Nombre y Correo Electrónico</strong>
+              <label class="field-label">Nombre y Apellido</label>
+              <input type="text" id="editFullNameInput" />
+              <label class="field-label">Nuevo Correo Electrónico (Se enviará enlace de confirmación)</label>
+              <input type="email" id="editEmailInput" />
+              <div style="display: flex; gap: 10px; margin-top: 12px;">
+                <button class="btn btn-yellow" onclick="saveProfileEdits()">Guardar Cambios</button>
+                <button class="btn btn-outline" onclick="toggleEditProfileForm()">Cancelar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🎯 Reto Semanal 5/5 (Presencia QR)</div>
+              <span class="badge" id="fiveFiveBadge">0/5 Días</span>
+            </div>
+            <p style="font-size: 13px; color: var(--muted);">Al llegar al gimnasio, abre el escáner y apunta la cámara al QR oficial de recepción.</p>
+            <div class="days-grid" id="daysGrid"></div>
+            <button class="btn btn-yellow" onclick="openQrModal()">📷 Escanear QR con Cámara</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Cuenta Mensual</div>
+            <span class="badge" id="monthlyCountBadge">0 días</span>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Asistencias validadas en el mes actual:</p>
+          <div class="calendar-grid" id="monthlyCalendar"></div>
+          <p style="font-size: 12px; color: var(--muted); margin-top: 14px;">
+            🟡 Asistencia QR Validada &nbsp;&nbsp;&nbsp; 🟠 Feriado Bonificado
+          </p>
+        </div>
+      </section>
+
+      <section id="tab-motivation" class="web-grid-3 hidden">
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.45);">
+            <div class="card-header">
+              <div class="card-title">🔥 Racha Activa</div>
+              <span class="badge" id="streakBadge">0 Semanas 5/5</span>
+            </div>
+            <p style="font-size: 14px; color: var(--muted); line-height: 1.5;">
+              ¡Completa tu <strong>5/5</strong> con QR esta semana para desbloquear tu recompensa semanal!
+            </p>
+          </div>
+
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🎧 Playlist del Viernes</div>
+                <small style="color: var(--muted);">Vota el estilo y sugiere un tema (se reinicia cada domingo)</small>
+              </div>
+              <span class="badge" id="topGenreBadge">Top: Urbano</span>
+            </div>
+
+            <div id="genrePollList"></div>
+
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <label class="field-label" style="margin-top: 0;">Sugerir música (Artista - Tema)</label>
+              <div style="display: flex; gap: 8px; margin-top: 6px;">
+                <input type="text" id="songSuggestionInput" placeholder="Ej. Artista - Canción" style="margin-top: 0;" />
+                <button class="btn btn-sm btn-yellow" onclick="addSongSuggestion()">Sumar</button>
+              </div>
+              <div id="songSuggestionsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Reto: 150 Burpees</div>
+            <span class="badge" id="burpeeCount">0 / 150</span>
+          </div>
+          <div style="background: var(--card-2); height: 12px; border-radius: 999px; overflow: hidden; margin: 14px 0;">
+            <div id="burpeeBar" style="width: 0%; height: 100%; background: var(--yellow); transition: 0.25s;"></div>
+          </div>
+          <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">
+            🛡️ Ingresa la cantidad de burpees realizados. Quedarán en <strong>pendiente de aprobación</strong> hasta que el profe los valide.
+          </p>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="number" id="manualBurpeesInput" min="1" max="150" placeholder="Cantidad (ej. 30)" style="margin-top: 0;" />
+            <button class="btn btn-yellow" style="width: auto; white-space: nowrap;" onclick="requestCustomBurpees()">Enviar al Profe</button>
+          </div>
+          <div id="pendingBurpeeNote" class="hidden" style="margin-top: 10px; font-size: 12px; color: var(--amber); font-weight: 700;">
+            ⏳ Solicitud pendiente de aprobación por el profe...
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Ranking Constancia</div>
+            <span class="badge">Pasa el cursor</span>
+          </div>
+          <div id="rankingList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA ADMIN / SUPER ADMIN -->
+    <main id="adminView" class="hidden">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchAdminTab('schedule', this)">🕒 Horarios & Cupos</button>
+        <button class="sub-tab" onclick="switchAdminTab('cash', this)">💰 Flujo de Caja & Reporte</button>
+        <button class="sub-tab" onclick="switchAdminTab('fees', this)">💳 Control de Cuotas & Tarifas</button>
+        <button class="sub-tab" onclick="switchAdminTab('content', this)">📋 WOD, Avisos, Feriado & QR</button>
+        <button class="sub-tab hidden" id="superAdminTabBtn" style="border-color: rgba(168, 85, 247, 0.5); color: #d8b4fe;" onclick="switchAdminTab('users', this)">👑 Super Admin: Usuarios & Roles</button>
+      </div>
+
+      <section id="admin-schedule">
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚙️ Administrar Horarios y Cupos Disponibles</div>
+              <small style="color: var(--muted);">Crea nuevos turnos, ajusta el cupo máximo por clase o elimina horarios</small>
+            </div>
+            <span class="badge" id="totalSlotsBadge">0 turnos activos</span>
+          </div>
+
+          <div class="slot-admin-bar">
+            <div>
+              <label class="field-label" style="margin-top:0;">Nuevo Horario (ej. 12:00 hs o 19:30 hs)</label>
+              <input type="text" id="newSlotTime" placeholder="Ej. 19:30 hs" />
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:0;">Cantidad de Cupos</label>
+              <input type="number" id="newSlotMax" value="15" min="1" max="60" />
+            </div>
+            <button class="btn btn-yellow" style="height: 43px;" onclick="addNewSlot()">➕ Agregar Turno</button>
+          </div>
+
+          <div class="web-grid-3" id="adminScheduleGrid"></div>
+        </div>
+
+        <div class="web-grid-equal">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🛡️ Validaciones de Retos Pendientes (Anti-Trampa)</div>
+              <span class="badge amber" id="pendingValidationsCount">0 pendientes</span>
+            </div>
+            <div id="adminValidationsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🎧 Playlist del Viernes (Profe)</div>
+                <small style="color: var(--muted);">Se reinicia automáticamente cada domingo</small>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="badge" id="adminTopGenre">Estilo líder: Urbano</span>
+                <button class="btn btn-sm btn-danger" onclick="clearPlaylist()">🧹 Limpiar Playlist</button>
+              </div>
+            </div>
+            <div id="adminPlaylistSummary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FLUJO DE CAJA + REPORTE ESTADÍSTICO TIPO TORTA CON TOTAL -->
+      <section id="admin-cash" class="hidden">
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi">
+            <span>Total General (Balance Neto)</span>
+            <strong style="color: var(--yellow);" id="kpiBalance">Gs. 0</strong>
+          </div>
+          <div class="kpi">
+            <span>Total Ingresos</span>
+            <strong style="color: var(--green);" id="kpiIncome">Gs. 0</strong>
+          </div>
+          <div class="kpi">
+            <span>Total Egresos</span>
+            <strong style="color: var(--red);" id="kpiExpense">Gs. 0</strong>
+          </div>
+          <div class="kpi">
+            <span>Adelantos de Cuota</span>
+            <strong style="color: var(--blue);" id="kpiAdvances">Gs. 0</strong>
+          </div>
+        </div>
+
+        <div class="web-grid-2" style="margin-bottom: 24px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">➕ Registrar Movimiento en Caja</div>
+              <span class="badge">Vencimiento fijo: Día 07</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label class="field-label" style="margin-top:0;">Tipo</label>
+                <select id="txType">
+                  <option value="in">Ingreso (+)</option>
+                  <option value="out">Egreso (-)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" style="margin-top:0;">Método</label>
+                <select id="txMethod">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="POS / Tarjeta">POS / Tarjeta</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label class="field-label">Categoría</label>
+                <select id="txCategory">
+                  <option value="Cuota Mensual">Cuota Mensual</option>
+                  <option value="Adelanto de Cuota">Adelanto de Cuota</option>
+                  <option value="Inscripción / Pase">Inscripción / Pase</option>
+                  <option value="Alquiler / Servicios">Alquiler / Servicios</option>
+                  <option value="Equipamiento / Insumos">Equipamiento / Insumos</option>
+                  <option value="Limpieza / Mantenimiento">Limpieza / Mantenimiento</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Fecha</label>
+                <input type="date" id="txDate" />
+              </div>
+            </div>
+            <input type="text" id="txConcept" placeholder="Concepto (ej. Pago ANDE, Cuota Socio, Kettlebells...)" />
+            <input type="number" id="txAmount" placeholder="Monto en Gs. (ej. 250000)" />
+            <button class="btn btn-yellow" style="margin-top: 14px;" onclick="addTransaction()">Guardar Movimiento</button>
+          </div>
+
+          <!-- REPORTE ESTADÍSTICO TIPO TORTA CON TOTAL -->
+          <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🥧 Reporte Estadístico de Movimiento</div>
+                <small style="color: var(--muted);">Distribución porcentual por rubro con total acumulado</small>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <select id="pieModeSelect" style="width:auto; margin-top:0; padding:7px 12px; font-size:12px; font-weight:800;" onchange="renderCashflow()">
+                  <option value="all">Ingresos + Egresos</option>
+                  <option value="in">Solo Ingresos</option>
+                  <option value="out">Solo Egresos</option>
+                </select>
+                <select id="pieMonthFilter" style="width:auto; margin-top:0; padding:7px 12px; font-size:12px; font-weight:800;" onchange="renderCashflow()">
+                  <option value="all">Todos los meses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pie-layout">
+              <div class="pie-stage">
+                <svg id="cashPieSvg" viewBox="0 0 220 220" width="220" height="220"></svg>
+                <div class="pie-center">
+                  <small id="pieCenterLabel">Total Neto</small>
+                  <strong id="pieCenterTotal">Gs. 0</strong>
+                </div>
+              </div>
+
+              <div style="width: 100%;">
+                <div id="cashPieLegend"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card); border:1px solid var(--yellow); border-radius:12px; padding:12px 14px; margin-top:10px; gap:8px; flex-wrap:wrap;">
+                  <span style="font-size:13px; font-weight:800; color:var(--text);">TOTAL GENERAL DEL REPORTE</span>
+                  <strong id="pieReportGrandTotal" style="font-size:15px; font-weight:900; color:var(--yellow);">Gs. 0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROL DE CUOTAS (ARRIBA) + TARIFA FIJA / VARIACIÓN A PARTIR DE (ABAJO) -->
+      <section id="admin-fees" class="hidden">
+        <!-- 1. ARRIBA: CONTROL DE CUOTAS -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💳 Control de Cuotas</div>
+              <small style="color: var(--muted);">Vencimiento fijo el <strong>día 07</strong>. Si el socio está al día, habilita <strong>Adelantar cuotas</strong>; los descuentos se aplican de forma individual.</small>
+            </div>
+            <span class="badge" id="feesDefaultRateBadge">Vencimiento fijo: Día 07</span>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+            <button class="btn btn-sm btn-yellow" id="filter-all" onclick="setFeeFilter('all')">Todos</button>
+            <button class="btn btn-sm btn-outline" id="filter-paid" onclick="setFeeFilter('paid')">🟢 Al día</button>
+            <button class="btn btn-sm btn-outline" id="filter-expiring" onclick="setFeeFilter('expiring')">🟠 Próximos a vencer (≤5d)</button>
+            <button class="btn btn-sm btn-outline" id="filter-pending" onclick="setFeeFilter('pending')">🔴 Pendientes / Vencidos</button>
+            <button class="btn btn-sm btn-outline" id="filter-suspended" onclick="setFeeFilter('suspended')">⛔ Suspendidos</button>
+          </div>
+
+          <div id="membersFeeList"></div>
+        </div>
+
+        <!-- 2. ABAJO: BLOQUE COMPACTO DE PRECIO FIJO Y VARIACIÓN "A PARTIR DE" -->
+        <div class="card" style="border-color: rgba(250, 204, 21, 0.35);">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💲 Tarifa de Cuota (Precio Fijo / Variación a partir de)</div>
+              <small style="color: var(--muted);">Carga el precio fijo o indica una variación con <strong>A partir de</strong>; regirá desde ese período hasta una nueva carga.</small>
+            </div>
+            <span class="badge" id="activeTariffSummaryBadge">Vigente hoy: Gs. 250.000</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;">
+            <div>
+              <label class="field-label" style="margin-top:0;">A partir de (Período)</label>
+              <input type="month" id="tariffEffectiveFrom" />
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:0;">Nuevo Precio Fijo (Gs.)</label>
+              <input type="number" id="tariffNewPrice" min="0" step="5000" placeholder="Ej. 280000" />
+            </div>
+            <div>
+              <label class="field-label" style="margin-top:0;">Referencia / Motivo (opcional)</label>
+              <input type="text" id="tariffReasonInput" placeholder="Ej. Ajuste tarifa" />
+            </div>
+            <button class="btn btn-yellow" style="height: 43px;" onclick="applyTariffFromPeriod()">💾 Guardar Tarifa</button>
+          </div>
+
+          <div id="tariffRulesCompactList" style="margin-top: 14px;"></div>
+        </div>
+      </section>
+
+      <section id="admin-content" class="web-grid-3 hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📲 Código QR Oficial & Feriado</div>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+            La cámara del socio valida exactamente el texto <strong>ELITE-TRAINING-CHECKIN</strong>:
+          </p>
+          <div style="background: #fff; color: #09090b; padding: 14px; border-radius: 14px; text-align: center; font-weight: 900;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=ELITE-TRAINING-CHECKIN" alt="QR Oficial Elite Training" style="width: 150px; height: 150px; margin: 0 auto; display: block;" />
+            <div style="font-size: 12px; margin-top: 6px;">ELITE-TRAINING-CHECKIN</div>
+          </div>
+          <button class="btn btn-outline" style="margin-top: 12px;" onclick="toggleHolidayBonus()">★ Activar/Quitar Feriado 5/5</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📢 Publicar Aviso</div>
+          </div>
+          <input type="text" id="newNoticeTitle" placeholder="Título del aviso" />
+          <input type="text" id="newNoticeBody" placeholder="Detalle del comunicado..." />
+          <button class="btn btn-yellow" style="margin-top: 12px;" onclick="publishNotice()">Publicar en Tablón</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">➕ Agregar Ejercicio al WOD</div>
+          </div>
+          <input type="text" id="newWodName" placeholder="Ejercicio (ej. Wall Balls 9kg)" />
+          <input type="text" id="newWodSets" placeholder="Series/Reps (ej. 4 rondas x 20 reps)" />
+          <button class="btn btn-yellow" style="margin-top: 12px;" onclick="addWodExercise()">Añadir al WOD</button>
+        </div>
+      </section>
+
+      <section id="admin-users" class="hidden">
+        <div class="card" style="border-color: rgba(168, 85, 247, 0.45);">
+          <div class="card-header">
+            <div>
+              <div class="card-title">👑 Panel Super Admin — Usuarios, Nicks y Permisos</div>
+              <small style="color: var(--muted);">Otorga permisos de Admin (Profe) o suspende/habilita acceso al sistema</small>
+            </div>
+            <span class="badge purple" id="totalUsersBadge">0 usuarios</span>
+          </div>
+          <div id="superAdminUsersList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL COBRO NORMAL CON DESCUENTO INDIVIDUAL -->
+  <div id="collectFeeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size: 18px; font-weight: 900; color: var(--yellow);">💵 Cobrar Cuota Mensual</h3>
+      <p id="collectModalSubtitle" style="font-size: 13px; color: var(--muted); margin-top: 4px;"></p>
+
+      <label class="field-label">Mes a Cobrar</label>
+      <select id="collectTargetMonth" onchange="recalcNormalCollectModal()"></select>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label class="field-label">Monto Tarifa Mes (Gs.)</label>
+          <input type="number" id="collectBaseAmount" oninput="recalcNormalCollectModal()" />
+        </div>
+        <div>
+          <label class="field-label">Descuento Individual (Gs.)</label>
+          <input type="number" id="collectDiscountAmount" value="0" min="0" oninput="recalcNormalCollectModal()" />
+        </div>
+      </div>
+
+      <label class="field-label">Motivo de Descuento / Observación (opcional)</label>
+      <input type="text" id="collectDiscountNote" placeholder="Ej. Descuento individual, convenio, ajuste..." />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label class="field-label">Método de Pago</label>
+          <select id="collectPaymentMethod">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="POS / Tarjeta">POS / Tarjeta</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Nuevo Vencimiento (Fijo Día 07)</label>
+          <input type="text" id="collectNextDuePreview" readonly style="opacity:0.85;" />
+        </div>
+      </div>
+
+      <div style="background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:14px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; color:var(--muted); font-weight:700;">Total a cobrar en caja:</span>
+        <strong id="collectFinalTotalText" style="font-size:18px; color:var(--green);">Gs. 250.000</strong>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-yellow" onclick="confirmNormalFeeCollection()">✓ Confirmar Cobro</button>
+        <button class="btn btn-outline" onclick="closeCollectFeeModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADELANTAR CUOTAS (CUANDO EL SOCIO ESTÁ AL DÍA) -->
+  <div id="advanceFeeModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color: var(--blue);">
+      <h3 style="font-size: 18px; font-weight: 900; color: var(--blue);">⏩ Adelantar Cuotas</h3>
+      <p id="advanceModalSubtitle" style="font-size: 13px; color: var(--muted); margin-top: 4px;"></p>
+
+      <label class="field-label">Selecciona el o los meses que va a adelantar</label>
+      <div id="advanceMonthChips" class="month-chip-grid"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label class="field-label">Descuento Individual (Gs.)</label>
+          <input type="number" id="advanceDiscountAmount" value="0" min="0" oninput="recalcAdvanceModal()" />
+        </div>
+        <div>
+          <label class="field-label">Método de Pago</label>
+          <select id="advancePaymentMethod">
+            <option value="Transferencia">Transferencia</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="POS / Tarjeta">POS / Tarjeta</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label">Motivo / Nota del Adelanto (opcional)</label>
+      <input type="text" id="advanceDiscountNote" placeholder="Ej. Adelanto trimestre, descuento individual..." />
+
+      <div style="background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+          <span>Nuevo vencimiento (fijo día 07):</span>
+          <strong id="advanceNewDueText" style="color:var(--text);">—</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; color:var(--muted); font-weight:700;">Total adelantado a caja:</span>
+          <strong id="advanceFinalTotalText" style="font-size:18px; color:var(--blue);">Gs. 0</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-yellow" onclick="confirmAdvanceFeeCollection()">✓ Registrar Adelanto</button>
+        <button class="btn btn-outline" onclick="closeAdvanceFeeModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ESCÁNER QR REAL CON CÁMARA -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal-box centered">
+      <h3 style="font-size: 18px; font-weight: 900; color: var(--yellow);">📷 Escáner QR de Presencia</h3>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+        Apunta la cámara de tu celular al cartel QR de recepción de <strong>Elite Training</strong>.
+      </p>
+      <div id="qrReaderBox"></div>
+      <p id="qrCameraStatus" style="font-size: 12px; color: var(--yellow); margin-bottom: 12px;">Iniciando cámara...</p>
+      <button class="btn btn-outline" onclick="closeQrModal()">Cerrar Escáner</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- SDK MODULAR DE FIREBASE + SINCRONIZACIÓN EN TIEMPO REAL -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      sendEmailVerification,
+      verifyBeforeUpdateEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBxkkdOKA9HkxHdSvCzbLFMeY86kOVOvyc",
+      authDomain: "pruebagym-7c28e.firebaseapp.com",
+      projectId: "pruebagym-7c28e",
+      storageBucket: "pruebagym-7c28e.firebasestorage.app",
+      messagingSenderId: "314754339086",
+      appId: "1:314754339086:web:314703f959dfa11d73475f",
+      measurementId: "G-TS2Z267PZJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let unsubscribes = [];
+
+    function stopRealtimeListeners() {
+      unsubscribes.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+      unsubscribes = [];
+    }
+
+    function getCurrentSundayResetKey() {
+      const now = new Date();
+      const sunday = new Date(now);
+      sunday.setHours(0, 0, 0, 0);
+      sunday.setDate(now.getDate() - now.getDay());
+      return sunday.toISOString().slice(0, 10);
+    }
+
+    async function ensureGymDocumentExists() {
+      const gymRef = doc(db, "gym", "main");
+      const snap = await getDoc(gymRef);
+      const currentWeekKey = getCurrentSundayResetKey();
+
+      if (!snap.exists()) {
+        await setDoc(gymRef, {
+          slots: window.defaultGymData.slots,
+          notices: window.defaultGymData.notices,
+          wod: window.defaultGymData.wod,
+          genres: window.defaultGymData.genres,
+          songSuggestions: [],
+          playlistWeekKey: currentWeekKey,
+          pendingBurpeeRequests: [],
+          tariffRules: window.defaultGymData.tariffRules,
+          income: 0,
+          expense: 0,
+          transactions: []
+        });
+      } else {
+        const data = snap.data();
+        if (data.playlistWeekKey !== currentWeekKey) {
+          await setDoc(gymRef, {
+            genres: window.defaultGymData.genres,
+            songSuggestions: [],
+            playlistWeekKey: currentWeekKey
+          }, { merge: true });
+        }
+      }
+      return gymRef;
+    }
+
+    function startRealtimeListeners(currentUid) {
+      stopRealtimeListeners();
+
+      ensureGymDocumentExists().then(gymRef => {
+        const unsubGym = onSnapshot(gymRef, (snap) => {
+          if (!snap.exists()) return;
+          window.applyGymRealtimeData(snap.data());
+        });
+        unsubscribes.push(unsubGym);
+      });
+
+      if (currentUid) {
+        const unsubMe = onSnapshot(doc(db, "users", currentUid), (snap) => {
+          if (snap.exists()) {
+            const profile = snap.data();
+            if (profile.suspended) {
+              window.showGateScreen("suspended");
+              return;
+            }
+            window.enterApp(profile, { fromRealtime: true });
+          }
+        });
+        unsubscribes.push(unsubMe);
+      }
+
+      const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        const allUsers = snap.docs.map(d => d.data());
+        window.applyRealtimeUsers(allUsers);
+      });
+      unsubscribes.push(unsubUsers);
+    }
+
+    window.firebaseBridge = {
+      async register({ fullName, nick, email, pass }) {
+        const nickRef = doc(db, "nicks", nick);
+        const nickSnap = await getDoc(nickRef);
+        if (nickSnap.exists()) {
+          throw new Error("Ese Nick ya está en uso.");
+        }
+
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await sendEmailVerification(cred.user);
+
+        const profile = {
+          uid: cred.user.uid,
+          nick,
+          fullName,
+          email,
+          role: "member",
+          requiresEmailVerification: true,
+          suspended: false,
+          feeStatus: "pending",
+          feeDueDate: null,
+          lastPaidMonthKey: null,
+          feeReminder: "",
+          weekDays: window.defaultGymData.weekDays,
+          attendedDates: [],
+          holidayDates: [],
+          burpees: 0,
+          streak: 0,
+          votedGenre: null,
+          mySlot: ""
+        };
+
+        await setDoc(doc(db, "users", cred.user.uid), profile);
+        await setDoc(nickRef, { email, uid: cred.user.uid });
+        return { profile, fbUser: cred.user };
+      },
+
+      async login({ userOrEmail, pass }) {
+        let emailToUse = userOrEmail;
+        if (!userOrEmail.includes("@")) {
+          const nickSnap = await getDoc(doc(db, "nicks", userOrEmail));
+          if (!nickSnap.exists()) {
+            throw new Error("No existe un socio con ese Nick.");
+          }
+          emailToUse = nickSnap.data().email;
+        }
+
+        const cred = await signInWithEmailAndPassword(auth, emailToUse, pass);
+        await cred.user.reload();
+        const userSnap = await getDoc(doc(db, "users", cred.user.uid));
+        const profile = userSnap.exists()
+          ? userSnap.data()
+          : {
+              uid: cred.user.uid,
+              nick: emailToUse.split("@")[0],
+              fullName: "Socio Elite",
+              email: emailToUse,
+              role: "member",
+              requiresEmailVerification: false,
+              feeStatus: "pending"
+            };
+        return { profile, fbUser: cred.user };
+      },
+
+      async reloadAndCheckVerified() {
+        if (!auth.currentUser) return false;
+        await auth.currentUser.reload();
+        return auth.currentUser.emailVerified;
+      },
+
+      async resendVerification() {
+        if (!auth.currentUser) throw new Error("No hay sesión activa.");
+        await sendEmailVerification(auth.currentUser);
+      },
+
+      async updateProfileDetails(uid, { fullName, newEmail, currentEmail }) {
+        const updates = { fullName };
+        let emailMessage = "";
+        if (newEmail && newEmail !== currentEmail && auth.currentUser) {
+          await verifyBeforeUpdateEmail(auth.currentUser, newEmail);
+          updates.email = newEmail;
+          emailMessage = ` Enviamos un enlace de confirmación a ${newEmail} para completar el cambio de correo.`;
+        }
+        await setDoc(doc(db, "users", uid), updates, { merge: true });
+        return emailMessage;
+      },
+
+      async recover(email) {
+        await sendPasswordResetEmail(auth, email);
+        return `Enviamos un enlace de restablecimiento de contraseña a ${email}. Revisa tu bandeja o spam.`;
+      },
+
+      async saveGymState(partialData) {
+        const gymRef = doc(db, "gym", "main");
+        await setDoc(gymRef, partialData, { merge: true });
+      },
+
+      async saveUserProgress(uid, partialData) {
+        if (!uid) return;
+        await setDoc(doc(db, "users", uid), partialData, { merge: true });
+      },
+
+      async setRole(userObj, nextRole) {
+        userObj.role = nextRole;
+        if (userObj.uid) {
+          await updateDoc(doc(db, "users", userObj.uid), { role: nextRole });
+        }
+      },
+
+      async logout() {
+        stopRealtimeListeners();
+        await signOut(auth);
+      }
+    };
+
+    onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        try {
+          await fbUser.reload();
+          const userRef = doc(db, "users", fbUser.uid);
+          const snap = await getDoc(userRef);
+          const profile = snap.exists()
+            ? snap.data()
+            : {
+                uid: fbUser.uid,
+                nick: fbUser.email.split("@")[0],
+                fullName: "Socio Elite",
+                email: fbUser.email,
+                role: "member",
+                requiresEmailVerification: false,
+                feeStatus: "pending"
+              };
+
+          if (profile.suspended) {
+            window.showGateScreen("suspended");
+            return;
+          }
+
+          if (profile.requiresEmailVerification && !fbUser.emailVerified && profile.role !== "superadmin") {
+            window.showGateScreen("verify", profile.email);
+            return;
+          }
+
+          window.enterApp(profile);
+          startRealtimeListeners(fbUser.uid);
+        } catch (err) {
+          console.error("Error cargando sesión:", err);
+        }
+      } else {
+        stopRealtimeListeners();
+      }
+    });
+  </script>
+
+  <!-- LÓGICA DE INTERFAZ DE ELITE TRAINING -->
+  <script>
+    const MONTH_NAMES_ES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    function getCurrentYearMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    window.defaultGymData = {
+      genres: [
+        { name: "Urbano / Reggaetón", votes: 0 },
+        { name: "Electrónica / Techno", votes: 0 },
+        { name: "Cachengue / Cumbia", votes: 0 },
+        { name: "Rock / Metal", votes: 0 }
+      ],
+      slots: [
+        { time: "07:00 hs", max: 15, attendees: [] },
+        { time: "08:30 hs", max: 15, attendees: [] },
+        { time: "17:00 hs", max: 15, attendees: [] },
+        { time: "18:30 hs", max: 15, attendees: [] },
+        { time: "20:00 hs", max: 15, attendees: [] }
+      ],
+      notices: [
+        { title: "Bienvenido a Elite Training", body: "Reserva tu horario, escanea el QR al llegar para tu 5/5 y vota la Playlist del Viernes." }
+      ],
+      wod: [
+        { name: "Kettlebell Swings", sets: "4 rondas x 20 reps", tip: "Empuje explosivo de cadera y espalda neutra.", weight: "", done: false },
+        { name: "Box Jumps", sets: "4 rondas x 15 reps", tip: "Aterriza suave con ambos pies en el cajón.", weight: "", done: false },
+        { name: "Dumbbell Thrusters", sets: "4 rondas x 12 reps", tip: "Sentadilla profunda conectada con empuje vertical.", weight: "", done: false },
+        { name: "Burpees Over Bar", sets: "4 rondas x 12 reps", tip: "Pecho al suelo y salto controlado.", weight: "", done: false },
+        { name: "Battle Ropes", sets: "4 rondas x 40 seg", tip: "Mantén ritmo constante hasta el pitido.", weight: "", done: false }
+      ],
+      weekDays: [
+        { day: "Lun", status: "pending" },
+        { day: "Mar", status: "pending" },
+        { day: "Mié", status: "pending" },
+        { day: "Jue", status: "pending" },
+        { day: "Vie", status: "pending" }
+      ],
+      tariffRules: [
+        { from: "2026-01", price: 250000, reason: "Precio fijo base" }
+      ]
+    };
+
+    const state = {
+      currentUser: null,
+      users: [],
+      votedGenre: null,
+      genres: JSON.parse(JSON.stringify(window.defaultGymData.genres)),
+      songSuggestions: [],
+      mySlot: "",
+      draftSlot: "",
+      isEditingSlot: false,
+      feeFilter: "all",
+      tariffRules: JSON.parse(JSON.stringify(window.defaultGymData.tariffRules)),
+      slots: JSON.parse(JSON.stringify(window.defaultGymData.slots)),
+      notices: JSON.parse(JSON.stringify(window.defaultGymData.notices)),
+      wod: JSON.parse(JSON.stringify(window.defaultGymData.wod)),
+      weekDays: JSON.parse(JSON.stringify(window.defaultGymData.weekDays)),
+      attendedDates: [],
+      holidayDates: [],
+      burpees: 0,
+      pendingBurpeeRequests: [],
+      streak: 0,
+      income: 0,
+      expense: 0,
+      transactions: [],
+      activeFeeMemberUid: null,
+      selectedAdvanceMonthKeys: []
+    };
+
+    let html5QrScanner = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const txDateEl = document.getElementById("txDate");
+      if (txDateEl) txDateEl.value = new Date().toISOString().slice(0, 10);
+      const effInput = document.getElementById("tariffEffectiveFrom");
+      if (effInput) effInput.value = getCurrentYearMonthKey();
+    });
+
+    function formatGs(n) { return "Gs. " + Number(n || 0).toLocaleString("es-PY"); }
+
+    function getDaysUntil(isoDateStr) {
+      if (!isoDateStr) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const due = new Date(isoDateStr + "T00:00:00");
+      return Math.round((due - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateEs(isoDateStr) {
+      if (!isoDateStr) return "Sin fecha asignada";
+      const [y, m, d] = isoDateStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatMonthKeyEs(yearMonthKey) {
+      if (!yearMonthKey || !yearMonthKey.includes("-")) return yearMonthKey || "";
+      const [y, m] = yearMonthKey.split("-");
+      const idx = parseInt(m, 10) - 1;
+      return `${MONTH_NAMES_ES[idx] || m} ${y}`;
+    }
+
+    function getFixedDueDateAfterPaidMonth(yearMonthKey) {
+      const [yStr, mStr] = yearMonthKey.split("-");
+      let year = parseInt(yStr, 10);
+      let nextMonth = parseInt(mStr, 10) + 1;
+      if (nextMonth > 12) {
+        nextMonth = 1;
+        year += 1;
+      }
+      return `${year}-${String(nextMonth).padStart(2, "0")}-07`;
+    }
+
+    function getTariffForMonthKey(yearMonthKey) {
+      const sorted = [...(state.tariffRules || [])].sort((a, b) => a.from.localeCompare(b.from));
+      if (sorted.length === 0) return 250000;
+      let activeRule = sorted[0];
+      for (const rule of sorted) {
+        if (rule.from <= yearMonthKey) {
+          activeRule = rule;
+        }
+      }
+      return Number(activeRule.price) || 250000;
+    }
+
+    function shiftMonthKey(yearMonthKey, deltaMonths) {
+      const [yStr, mStr] = yearMonthKey.split("-");
+      const totalMonths = parseInt(yStr, 10) * 12 + (parseInt(mStr, 10) - 1) + deltaMonths;
+      const newYear = Math.floor(totalMonths / 12);
+      const newMonthIdx = ((totalMonths % 12) + 12) % 12;
+      return `${newYear}-${String(newMonthIdx + 1).padStart(2, "0")}`;
+    }
+
+    window.showToast = function(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+    };
+
+    window.showGateScreen = function(mode, email = "") {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("gateScreen").classList.remove("hidden");
+
+      if (mode === "suspended") {
+        document.getElementById("gateLogo").textContent = "⛔";
+        document.getElementById("gateTitle").textContent = "ACCESO PAUSADO";
+        document.getElementById("gateMessage").innerHTML = "Tu cuenta se encuentra <strong>suspendida temporalmente</strong>. Si deseas retomar tus entrenamientos en <strong>Elite Training</strong>, acércate a recepción para reactivar tu perfil.";
+        document.getElementById("verifyActionsBox").classList.add("hidden");
+      } else {
+        document.getElementById("gateLogo").textContent = "✉️";
+        document.getElementById("gateTitle").textContent = "VERIFICA TU CORREO";
+        document.getElementById("gateMessage").innerHTML = `Enviamos un enlace de verificación a <strong>${email}</strong>. Abre tu bandeja de entrada (o spam), haz clic en el enlace y luego presiona el botón de abajo.`;
+        document.getElementById("verifyActionsBox").classList.remove("hidden");
+      }
+    };
+
+    async function recheckEmailVerification() {
+      const ok = await window.firebaseBridge.reloadAndCheckVerified();
+      if (ok) {
+        showToast("✅ ¡Correo verificado con éxito!");
+        location.reload();
+      } else {
+        showToast("⚠️ Aún no aparece verificado. Revisa tu correo y haz clic en el enlace.");
+      }
+    }
+
+    async function resendVerificationEmail() {
+      try {
+        await window.firebaseBridge.resendVerification();
+        showToast("📩 Enlace reenviado. Revisa tu bandeja de entrada.");
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
+      document.getElementById("recoverForm").classList.toggle("hidden", mode !== "recover");
+      document.getElementById("authTabsBar").classList.toggle("hidden", mode === "recover");
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
+      document.getElementById("recoverResultBox").classList.add("hidden");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
+      const userOrEmail = document.getElementById("loginUser").value.trim().toLowerCase().replace(/^@/, "");
+      const pass = document.getElementById("loginPass").value;
+      btn.disabled = true;
+      btn.textContent = "Ingresando...";
+      try {
+        const { profile, fbUser } = await window.firebaseBridge.login({ userOrEmail, pass });
+        if (profile.suspended) {
+          window.showGateScreen("suspended");
+        } else if (profile.requiresEmailVerification && !fbUser.emailVerified && profile.role !== "superadmin") {
+          window.showGateScreen("verify", profile.email);
+        } else {
+          enterApp(profile);
+        }
+      } catch (err) {
+        showToast("❌ " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar al Box";
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("registerSubmitBtn");
+      const fullName = document.getElementById("regFullName").value.trim();
+      const nick = document.getElementById("regNick").value.trim().toLowerCase().replace(/^@/, "").replace(/\s+/g, "_");
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+
+      if (pass.length < 6) return showToast("⚠️ Usa una contraseña de al menos 6 caracteres");
+
+      btn.disabled = true;
+      btn.textContent = "Creando y enviando validación...";
+      try {
+        const { profile } = await window.firebaseBridge.register({ fullName, nick, email, pass });
+        showToast(`📩 Revisa ${email} para validar tu cuenta`);
+        window.showGateScreen("verify", profile.email);
+      } catch (err) {
+        showToast("⚠️ " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Activar mi Perfil Elite";
+      }
+    }
+
+    async function handleRecover(e) {
+      e.preventDefault();
+      const email = document.getElementById("recEmail").value.trim().toLowerCase();
+      const box = document.getElementById("recoverResultBox");
+      try {
+        const msg = await window.firebaseBridge.recover(email);
+        box.classList.remove("hidden");
+        box.style.borderColor = "var(--yellow)";
+        box.innerHTML = `✅ ${msg}`;
+      } catch (err) {
+        box.classList.remove("hidden");
+        box.style.borderColor = "var(--red)";
+        box.innerHTML = `❌ ${err.message}`;
+      }
+    }
+
+    window.applyGymRealtimeData = function(data) {
+      if (Array.isArray(data.slots)) state.slots = data.slots;
+      if (Array.isArray(data.notices)) state.notices = data.notices;
+      if (Array.isArray(data.wod)) state.wod = data.wod;
+      if (Array.isArray(data.genres)) state.genres = data.genres;
+      if (Array.isArray(data.songSuggestions)) state.songSuggestions = data.songSuggestions;
+      if (Array.isArray(data.pendingBurpeeRequests)) state.pendingBurpeeRequests = data.pendingBurpeeRequests;
+      if (Array.isArray(data.tariffRules) && data.tariffRules.length > 0) {
+        state.tariffRules = data.tariffRules;
+      }
+      if (typeof data.income === "number") state.income = data.income;
+      if (typeof data.expense === "number") state.expense = data.expense;
+      if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+
+      if (state.currentUser) {
+        const tag = `@${state.currentUser.nick}`;
+        const bookedSlot = state.slots.find(s => Array.isArray(s.attendees) && s.attendees.includes(tag));
+        state.mySlot = bookedSlot ? bookedSlot.time : "";
+      }
+
+      const myNick = state.currentUser ? `@${state.currentUser.nick}` : "";
+      const hasPending = myNick && state.pendingBurpeeRequests.some(r => r.member === myNick);
+      const noteEl = document.getElementById("pendingBurpeeNote");
+      if (noteEl) noteEl.classList.toggle("hidden", !hasPending);
+
+      renderAll();
+    };
+
+    window.applyRealtimeUsers = function(allUsers) {
+      state.users = allUsers;
+      renderSuperAdminUsers();
+      renderMemberFees();
+      renderRanking();
+    };
+
+    window.enterApp = function(user, opts = {}) {
+      const prevRole = state.currentUser?.role;
+      state.currentUser = user;
+      if (!state.users.some(u => u.nick === user.nick)) state.users.push(user);
+
+      if (Array.isArray(user.weekDays)) state.weekDays = user.weekDays;
+      if (Array.isArray(user.attendedDates)) state.attendedDates = user.attendedDates;
+      if (Array.isArray(user.holidayDates)) state.holidayDates = user.holidayDates;
+      if (typeof user.burpees === "number") state.burpees = user.burpees;
+      if (typeof user.streak === "number") state.streak = user.streak;
+      if (user.votedGenre !== undefined) state.votedGenre = user.votedGenre;
+      if (typeof user.mySlot === "string") state.mySlot = user.mySlot;
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("gateScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      document.getElementById("loggedUserBadge").textContent = `@${user.nick}`;
+      document.getElementById("profileFullName").textContent = user.fullName;
+      document.getElementById("profileNickTag").textContent = `@${user.nick}`;
+      document.getElementById("profileEmailText").textContent = user.email;
+      document.getElementById("avatarInitials").textContent = user.fullName.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+
+      renderMemberFeeStatus(user);
+
+      const roleSwitch = document.getElementById("adminToggleSwitch");
+      const superTabBtn = document.getElementById("superAdminTabBtn");
+      const rolePill = document.getElementById("profileRolePill");
+
+      if (user.role === "superadmin") {
+        roleSwitch.classList.remove("hidden");
+        superTabBtn.classList.remove("hidden");
+        rolePill.textContent = "👑 Super Admin";
+        rolePill.className = "badge purple";
+        document.getElementById("headerRoleSubtitle").textContent = "Modo Super Administrador";
+        if (!opts.fromRealtime || prevRole !== "superadmin") switchWorkspace("admin");
+      } else if (user.role === "admin") {
+        roleSwitch.classList.remove("hidden");
+        superTabBtn.classList.add("hidden");
+        rolePill.textContent = "🛡️ Admin / Profe";
+        rolePill.className = "badge";
+        document.getElementById("headerRoleSubtitle").textContent = "Modo Profe / Administrador";
+        if (!opts.fromRealtime || prevRole !== "admin") switchWorkspace("admin");
+      } else {
+        roleSwitch.classList.add("hidden");
+        superTabBtn.classList.add("hidden");
+        rolePill.textContent = "🏋️ Socio Activo";
+        rolePill.className = "badge";
+        document.getElementById("headerRoleSubtitle").textContent = "Portal del Socio";
+        if (!opts.fromRealtime) switchWorkspace("member");
+      }
+
+      renderAll();
+    };
+
+    function renderMemberFeeStatus(user) {
+      const banner = document.getElementById("memberFeeBanner");
+      const dueText = document.getElementById("profileDueDateText");
+      const feePill = document.getElementById("profileFeePill");
+
+      if (user.feeReminder) {
+        banner.className = "alert-banner due";
+        banner.innerHTML = `<span>🚨 <strong>Aviso de Recepción:</strong> ${user.feeReminder}</span><span class="badge red">Cuota Vencida</span>`;
+        dueText.textContent = user.feeDueDate ? formatDateEs(user.feeDueDate) + " (Vencida)" : "Vencida";
+        feePill.textContent = "Pendiente de pago";
+        feePill.className = "badge red";
+        return;
+      }
+
+      const daysLeft = getDaysUntil(user.feeDueDate);
+      if (user.feeStatus === "paid" && daysLeft !== null && daysLeft >= 0) {
+        if (daysLeft <= 5) {
+          banner.className = "alert-banner warn";
+          banner.innerHTML = `<span>⏳ <strong>Tu cuota vence pronto:</strong> Vencimiento fijo el <strong>${formatDateEs(user.feeDueDate)}</strong> (quedan ${daysLeft} días).</span><span class="badge amber">Próxima a vencer</span>`;
+          feePill.textContent = `Vence en ${daysLeft}d`;
+          feePill.className = "badge amber";
+        } else {
+          banner.className = "alert-banner ok";
+          banner.innerHTML = `<span>✅ <strong>Membresía al día:</strong> Vencimiento fijo el <strong>${formatDateEs(user.feeDueDate)}</strong> (${daysLeft} días restantes).</span><span class="badge green">Al día</span>`;
+          feePill.textContent = "Al día";
+          feePill.className = "badge green";
+        }
+        dueText.textContent = formatDateEs(user.feeDueDate);
+      } else {
+        banner.className = "alert-banner due";
+        banner.innerHTML = `<span>⚠️ <strong>Cuota mensual pendiente de pago:</strong> Vencimiento fijo los días 07. Acércate a recepción para regularizar tu membresía.</span><span class="badge red">Pendiente</span>`;
+        dueText.textContent = user.feeDueDate ? `${formatDateEs(user.feeDueDate)} (Vencida)` : "Pendiente de primer pago";
+        feePill.textContent = "Pendiente";
+        feePill.className = "badge red";
+      }
+    }
+
+    function toggleEditProfileForm() {
+      const box = document.getElementById("editProfileBox");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden", !willOpen);
+      if (willOpen && state.currentUser) {
+        document.getElementById("editFullNameInput").value = state.currentUser.fullName;
+        document.getElementById("editEmailInput").value = state.currentUser.email;
+      }
+    }
+
+    async function saveProfileEdits() {
+      if (!state.currentUser?.uid) return;
+      const fullName = document.getElementById("editFullNameInput").value.trim();
+      const newEmail = document.getElementById("editEmailInput").value.trim().toLowerCase();
+      if (!fullName || !newEmail) return showToast("⚠️ Completa nombre y correo");
+      try {
+        const extra = await window.firebaseBridge.updateProfileDetails(state.currentUser.uid, {
+          fullName,
+          newEmail,
+          currentEmail: state.currentUser.email
+        });
+        toggleEditProfileForm();
+        showToast("✅ Datos actualizados." + extra);
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    async function logout() {
+      closeQrModal();
+      closeCollectFeeModal();
+      closeAdvanceFeeModal();
+      await window.firebaseBridge.logout();
+      state.currentUser = null;
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("gateScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+      switchAuthMode("login");
+    }
+
+    function switchWorkspace(mode) {
+      document.getElementById("memberView").classList.toggle("hidden", mode !== "member");
+      document.getElementById("adminView").classList.toggle("hidden", mode !== "admin");
+      document.getElementById("btnRoleMember").classList.toggle("active", mode === "member");
+      document.getElementById("btnRoleAdmin").classList.toggle("active", mode === "admin");
+    }
+
+    function switchMemberTab(tab, el) {
+      ["wod", "profile", "motivation"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+      document.querySelectorAll("#memberView .sub-tab").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function switchAdminTab(tab, el) {
+      ["schedule", "cash", "fees", "content", "users"].forEach(id => {
+        document.getElementById("admin-" + id).classList.toggle("hidden", id !== tab);
+      });
+      document.querySelectorAll("#adminView .sub-tab").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    /* RESERVA CON CONFIRMAR / EDITAR / ELIMINAR */
+    function renderSlots() {
+      const grid = document.getElementById("memberSlotsGrid");
+      const actionBar = document.getElementById("slotActionBar");
+      const helper = document.getElementById("slotHelperText");
+      const hasConfirmed = Boolean(state.mySlot) && !state.isEditingSlot;
+
+      grid.innerHTML = state.slots.map(s => {
+        const isConfirmed = state.mySlot === s.time && !state.isEditingSlot;
+        const isDraft = state.draftSlot === s.time;
+        const isFull = s.time !== state.mySlot && s.attendees.length >= s.max;
+        const cls = isConfirmed ? "confirmed" : isDraft ? "draft" : isFull ? "full" : "";
+        return `
+          <div class="slot-btn ${cls} ${hasConfirmed ? "locked" : ""}" onclick="pickDraftSlot('${s.time}')">
+            <strong>${s.time}</strong>
+            <span>${isFull ? "CUPOS LLENOS" : `${s.attendees.length}/${s.max} cupos`}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("myBookedBadge").textContent = state.mySlot ? `Confirmado: ${state.mySlot}` : "Sin turno";
+      document.getElementById("totalSlotsBadge").textContent = `${state.slots.length} turnos activos`;
+
+      if (hasConfirmed) {
+        helper.textContent = "Tu reserva está confirmada. Puedes editarla o eliminarla si cambias de horario.";
+        actionBar.classList.remove("hidden");
+        actionBar.innerHTML = `
+          <span style="font-size: 13px; color: var(--green); font-weight: 800;">✅ Turno confirmado: ${state.mySlot}</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-sm btn-outline" onclick="startEditSlot()">✏️ Editar reserva</button>
+            <button class="btn btn-sm btn-danger" onclick="cancelConfirmedSlot()">🗑️ Eliminar reserva</button>
+          </div>
+        `;
+      } else if (state.draftSlot) {
+        helper.textContent = "Presiona Confirmar reserva para asegurar tu cupo.";
+        actionBar.classList.remove("hidden");
+        actionBar.innerHTML = `
+          <span style="font-size: 13px; color: var(--yellow); font-weight: 800;">Turno elegido: ${state.draftSlot}</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-sm btn-yellow" onclick="confirmDraftSlot()">✓ Confirmar reserva</button>
+            ${state.isEditingSlot ? `<button class="btn btn-sm btn-outline" onclick="abortEditSlot()">Cancelar</button>` : ""}
+          </div>
+        `;
+      } else {
+        helper.textContent = "Selecciona un horario disponible y luego confirma tu reserva.";
+        actionBar.classList.add("hidden");
+      }
+
+      renderAdminSchedule();
+    }
+
+    function pickDraftSlot(time) {
+      if (state.mySlot && !state.isEditingSlot) {
+        return showToast("ℹ️ Ya tienes un turno confirmado. Usa 'Editar reserva' si deseas cambiarlo.");
+      }
+      const target = state.slots.find(s => s.time === time);
+      if (!target || (target.time !== state.mySlot && target.attendees.length >= target.max)) {
+        return showToast("⚠️ Turno sin cupos disponibles");
+      }
+      state.draftSlot = time;
+      renderSlots();
+    }
+
+    function startEditSlot() {
+      state.isEditingSlot = true;
+      state.draftSlot = state.mySlot;
+      renderSlots();
+    }
+
+    function abortEditSlot() {
+      state.isEditingSlot = false;
+      state.draftSlot = "";
+      renderSlots();
+    }
+
+    async function confirmDraftSlot() {
+      const time = state.draftSlot;
+      if (!time) return;
+      const target = state.slots.find(s => s.time === time);
+      if (!target || (target.time !== state.mySlot && target.attendees.length >= target.max)) {
+        return showToast("⚠️ Turno sin cupos disponibles");
+      }
+      const tag = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.slots.forEach(s => { s.attendees = s.attendees.filter(name => name !== tag); });
+      target.attendees.unshift(tag);
+      state.mySlot = time;
+      state.draftSlot = "";
+      state.isEditingSlot = false;
+      renderSlots();
+      showToast(`✅ Reserva confirmada para las ${time}`);
+      await window.firebaseBridge.saveGymState({ slots: state.slots });
+      if (state.currentUser?.uid) {
+        await window.firebaseBridge.saveUserProgress(state.currentUser.uid, { mySlot: state.mySlot });
+      }
+    }
+
+    async function cancelConfirmedSlot() {
+      const tag = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.slots.forEach(s => { s.attendees = s.attendees.filter(name => name !== tag); });
+      state.mySlot = "";
+      state.draftSlot = "";
+      state.isEditingSlot = false;
+      renderSlots();
+      showToast("🗑️ Reserva eliminada y cupo liberado");
+      await window.firebaseBridge.saveGymState({ slots: state.slots });
+      if (state.currentUser?.uid) {
+        await window.firebaseBridge.saveUserProgress(state.currentUser.uid, { mySlot: "" });
+      }
+    }
+
+    async function addNewSlot() {
+      const time = document.getElementById("newSlotTime").value.trim();
+      const max = parseInt(document.getElementById("newSlotMax").value, 10);
+      if (!time || !max || max < 1) return showToast("⚠️ Completa hora y cupos válidos");
+      if (state.slots.some(s => s.time.toLowerCase() === time.toLowerCase())) return showToast("⚠️ Ese horario ya existe");
+      state.slots.push({ time, max, attendees: [] });
+      document.getElementById("newSlotTime").value = "";
+      renderSlots();
+      showToast(`✅ Turno ${time} creado`);
+      await window.firebaseBridge.saveGymState({ slots: state.slots });
+    }
+
+    async function updateSlotCapacity(idx, newVal) {
+      const parsed = parseInt(newVal, 10);
+      if (!parsed || parsed < 1) return;
+      state.slots[idx].max = parsed;
+      renderSlots();
+      showToast(`⚙️ Cupo de ${state.slots[idx].time}: ${parsed}`);
+      await window.firebaseBridge.saveGymState({ slots: state.slots });
+    }
+
+    async function deleteSlot(idx) {
+      const removed = state.slots[idx];
+      if (state.mySlot === removed.time) state.mySlot = "";
+      state.slots.splice(idx, 1);
+      renderSlots();
+      showToast(`🗑️ Horario ${removed.time} eliminado`);
+      await window.firebaseBridge.saveGymState({ slots: state.slots });
+    }
+
+    function renderAdminSchedule() {
+      const grid = document.getElementById("adminScheduleGrid");
+      grid.innerHTML = state.slots.map((s, idx) => {
+        const isFull = s.attendees.length >= s.max;
+        return `
+          <div style="background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 12px;">
+              <strong style="font-size: 16px; color: var(--yellow);">🕒 ${s.time}</strong>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="badge ${isFull ? "red" : "green"}">${s.attendees.length} / ${s.max}</span>
+                <button class="btn btn-sm btn-danger" onclick="deleteSlot(${idx})">✕</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background: var(--card); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border);">
+              <span style="font-size: 12px; color: var(--muted); font-weight: 700;">Cupo máx. clase:</span>
+              <input type="number" class="cap-input" min="1" max="60" value="${s.max}" onchange="updateSlotCapacity(${idx}, this.value)" />
+            </div>
+            <div style="font-size: 12px; color: var(--muted); line-height: 1.6;">
+              ${s.attendees.length > 0 ? s.attendees.map(a => `• ${a}`).join("<br>") : "<em>Sin socios anotados aún</em>"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ESCÁNER QR REAL CON CÁMARA */
+    function openQrModal() {
+      if (!state.weekDays.some(d => d.status === "pending")) return showToast("🏆 ¡5/5 completado esta semana!");
+      document.getElementById("qrModal").classList.remove("hidden");
+      const statusEl = document.getElementById("qrCameraStatus");
+      statusEl.textContent = "Solicitando permiso de cámara...";
+
+      if (typeof Html5Qrcode === "undefined") {
+        statusEl.textContent = "⚠️ No se pudo cargar el lector de cámara.";
+        return;
+      }
+
+      html5QrScanner = new Html5Qrcode("qrReaderBox");
+      html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 210, height: 210 } },
+        async (decodedText) => {
+          if (decodedText.trim() === "ELITE-TRAINING-CHECKIN") {
+            await confirmRealQrAttendance();
+          } else {
+            statusEl.textContent = "⚠️ Código leído no pertenece a Elite Training. Apunta al QR de recepción.";
+          }
+        },
+        () => {}
+      ).then(() => {
+        statusEl.textContent = "📷 Cámara activa: apunta al código ELITE-TRAINING-CHECKIN";
+      }).catch(() => {
+        statusEl.textContent = "⚠️ Activa los permisos de cámara del navegador para escanear el QR.";
+      });
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+      if (html5QrScanner) {
+        html5QrScanner.stop().then(() => {
+          html5QrScanner.clear();
+          html5QrScanner = null;
+        }).catch(() => { html5QrScanner = null; });
+      }
+    }
+
+    async function confirmRealQrAttendance() {
+      closeQrModal();
+      const idx = state.weekDays.findIndex(d => d.status === "pending");
+      if (idx !== -1) {
+        state.weekDays[idx].status = "attended";
+        const dayNum = new Date().getDate();
+        if (!state.attendedDates.includes(dayNum)) state.attendedDates.push(dayNum);
+        renderFiveFive();
+        renderCalendar();
+        showToast("✅ ¡QR Oficial validado! Asistencia registrada.");
+        if (state.currentUser?.uid) {
+          await window.firebaseBridge.saveUserProgress(state.currentUser.uid, {
+            weekDays: state.weekDays,
+            attendedDates: state.attendedDates
+          });
+        }
+      }
+    }
+
+    /* BURPEES MANUALES CON APROBACIÓN REAL AL SOCIO */
+    async function requestCustomBurpees() {
+      const input = document.getElementById("manualBurpeesInput");
+      const qty = parseInt(input.value, 10);
+      if (!qty || qty < 1 || qty > 150) return showToast("⚠️ Ingresa una cantidad válida (1 a 150)");
+      const nick = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.pendingBurpeeRequests.push({
+        member: nick,
+        uid: state.currentUser?.uid || "",
+        qty
+      });
+      input.value = "";
+      document.getElementById("pendingBurpeeNote").classList.remove("hidden");
+      renderValidations();
+      showToast(`⏳ Solicitud de ${qty} burpees enviada al profe`);
+      await window.firebaseBridge.saveGymState({ pendingBurpeeRequests: state.pendingBurpeeRequests });
+    }
+
+    function renderBurpeeMeter() {
+      document.getElementById("burpeeCount").textContent = `${state.burpees} / 150`;
+      document.getElementById("burpeeBar").style.width = `${Math.min(100, (state.burpees / 150) * 100)}%`;
+    }
+
+    function renderValidations() {
+      document.getElementById("pendingValidationsCount").textContent = `${state.pendingBurpeeRequests.length} pendientes`;
+      const list = document.getElementById("adminValidationsList");
+      if (state.pendingBurpeeRequests.length === 0) {
+        list.innerHTML = `<p style="font-size: 13px; color: var(--muted);">Sin solicitudes pendientes.</p>`;
+        return;
+      }
+      list.innerHTML = state.pendingBurpeeRequests.map((req, idx) => `
+        <div class="row-item">
+          <div>
+            <strong>${req.member}</strong>
+            <div style="font-size: 12px; color: var(--muted);">Solicita <strong>+${req.qty} Burpees</strong></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-yellow" onclick="approveBurpees(${idx})">✓ Aprobar</button>
+            <button class="btn btn-sm btn-outline" onclick="rejectBurpees(${idx})">✕ Rechazar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function approveBurpees(idx) {
+      const req = state.pendingBurpeeRequests[idx];
+      state.pendingBurpeeRequests.splice(idx, 1);
+
+      const targetNick = req.member.replace(/^@/, "");
+      const targetUser = state.users.find(u => (req.uid && u.uid === req.uid) || u.nick === targetNick);
+      const currentB = typeof targetUser?.burpees === "number" ? targetUser.burpees : 0;
+      const updatedBurpees = Math.min(150, currentB + req.qty);
+
+      if (targetUser) targetUser.burpees = updatedBurpees;
+      const targetUid = req.uid || targetUser?.uid;
+      if (targetUid) {
+        await window.firebaseBridge.saveUserProgress(targetUid, { burpees: updatedBurpees });
+      }
+      if (state.currentUser?.nick === targetNick) {
+        state.burpees = updatedBurpees;
+        renderBurpeeMeter();
+      }
+      renderValidations();
+      showToast(`✅ Aprobado +${req.qty} burpees para ${req.member}`);
+      await window.firebaseBridge.saveGymState({ pendingBurpeeRequests: state.pendingBurpeeRequests });
+    }
+
+    async function rejectBurpees(idx) {
+      state.pendingBurpeeRequests.splice(idx, 1);
+      renderValidations();
+      showToast("✕ Solicitud rechazada");
+      await window.firebaseBridge.saveGymState({ pendingBurpeeRequests: state.pendingBurpeeRequests });
+    }
+
+    /* RANKING CON TARJETA FLOTANTE DE PERFIL AL HOVER */
+    function renderRanking() {
+      const list = document.getElementById("rankingList");
+      const activeUsers = state.users.filter(u => !u.suspended);
+      const ranked = activeUsers.map(u => {
+        const totalDays = (Array.isArray(u.attendedDates) ? u.attendedDates.length : 0) + (Array.isArray(u.holidayDates) ? u.holidayDates.length : 0);
+        const slotObj = state.slots.find(s => Array.isArray(s.attendees) && s.attendees.includes(`@${u.nick}`));
+        return {
+          ...u,
+          totalDays,
+          todaySlot: slotObj ? slotObj.time : (u.mySlot || "Sin turno hoy")
+        };
+      }).sort((a, b) => b.totalDays - a.totalDays);
+
+      if (ranked.length === 0) {
+        list.innerHTML = `<p style="font-size: 13px; color: var(--muted);">Sin datos de ranking aún.</p>`;
+        return;
+      }
+
+      list.innerHTML = ranked.map((u, i) => `
+        <div class="row-item ranking-item" tabindex="0">
+          <div>
+            <strong>#${i + 1} @${u.nick}</strong>
+            <div style="font-size:12px; color:var(--muted);">${u.fullName}</div>
+          </div>
+          <span class="badge">${u.totalDays} d</span>
+
+          <div class="ranking-popover">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <div style="width:38px; height:38px; border-radius:50%; background:var(--yellow); color:#09090b; font-weight:900; display:flex; align-items:center; justify-content:center;">
+                ${u.fullName.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase()}
+              </div>
+              <div>
+                <strong style="font-size:14px; color:var(--text); display:block;">${u.fullName}</strong>
+                <span style="font-size:12px; color:var(--yellow); font-weight:800;">@${u.nick}</span>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); line-height:1.5;">
+              🕒 Turno hoy: <strong style="color:var(--text);">${u.todaySlot}</strong><br>
+              🔥 Burpees reto: <strong style="color:var(--text);">${u.burpees || 0} / 150</strong><br>
+              📅 Asistencias mes: <strong style="color:var(--yellow);">${u.totalDays} días</strong>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* PLAYLIST CON LIMPIEZA MANUAL Y AUTOMÁTICA LOS DOMINGOS */
+    function renderPlaylist() {
+      const sorted = [...state.genres].sort((a, b) => b.votes - a.votes);
+      const leader = sorted[0]?.name.split(" /")[0] || "Urbano";
+      document.getElementById("topGenreBadge").textContent = `Top: ${leader}`;
+      document.getElementById("adminTopGenre").textContent = `Estilo líder: ${sorted[0]?.name || "Urbano"}`;
+
+      document.getElementById("genrePollList").innerHTML = state.genres.map((g, idx) => {
+        const isVoted = state.votedGenre === idx;
+        return `
+          <div class="genre-option ${isVoted ? "voted" : ""}" onclick="voteGenre(${idx})">
+            <span style="font-size: 13px; font-weight: 700;">${isVoted ? "✓ " : "🎵 "}${g.name}</span>
+            <span class="badge">${g.votes} votos</span>
+          </div>
+        `;
+      }).join("");
+
+      const songsHtml = state.songSuggestions.map(s => `
+        <div class="song-pill">
+          <span>🎶 <strong>${s.song}</strong></span>
+          <span style="color: var(--muted);">${s.by}</span>
+        </div>
+      `).join("");
+      document.getElementById("songSuggestionsList").innerHTML = songsHtml;
+
+      document.getElementById("adminPlaylistSummary").innerHTML = `
+        <div style="margin-bottom: 12px;">
+          <strong style="font-size: 12px; color: var(--muted); text-transform: uppercase;">Votación por Estilo</strong>
+          ${sorted.map(g => `
+            <div class="row-item" style="padding: 7px 0;">
+              <span style="font-size: 13px; font-weight: 700;">${g.name}</span>
+              <span class="badge">${g.votes} votos</span>
+            </div>
+          `).join("")}
+        </div>
+        <div>
+          <strong style="font-size: 12px; color: var(--muted); text-transform: uppercase;">Temas Sugeridos</strong>
+          ${songsHtml || `<p style="font-size:12px; color:var(--muted); margin-top:6px;">Sin temas sugeridos aún.</p>`}
+        </div>
+      `;
+    }
+
+    async function voteGenre(idx) {
+      if (state.votedGenre === idx) return showToast("Ya votaste por este estilo");
+      if (state.votedGenre !== null) {
+        state.genres[state.votedGenre].votes = Math.max(0, state.genres[state.votedGenre].votes - 1);
+      }
+      state.genres[idx].votes += 1;
+      state.votedGenre = idx;
+      renderPlaylist();
+      showToast(`🎧 Voto registrado: ${state.genres[idx].name}`);
+      await window.firebaseBridge.saveGymState({ genres: state.genres });
+      if (state.currentUser?.uid) {
+        await window.firebaseBridge.saveUserProgress(state.currentUser.uid, { votedGenre: state.votedGenre });
+      }
+    }
+
+    async function addSongSuggestion() {
+      const input = document.getElementById("songSuggestionInput");
+      const song = input.value.trim();
+      if (!song) return showToast("⚠️ Escribe artista y canción");
+      const by = state.currentUser ? `@${state.currentUser.nick}` : "@socio";
+      state.songSuggestions.unshift({ song, by });
+      input.value = "";
+      renderPlaylist();
+      showToast("🎶 Tema agregado a la Playlist del Viernes");
+      await window.firebaseBridge.saveGymState({ songSuggestions: state.songSuggestions });
+    }
+
+    async function clearPlaylist() {
+      state.genres = JSON.parse(JSON.stringify(window.defaultGymData.genres));
+      state.songSuggestions = [];
+      state.votedGenre = null;
+      renderPlaylist();
+      showToast("🧹 Playlist limpia y votos reiniciados");
+      await window.firebaseBridge.saveGymState({
+        genres: state.genres,
+        songSuggestions: []
+      });
+    }
+
+    /* BLOQUE COMPACTO DE TARIFA FIJA / VARIACIÓN "A PARTIR DE" */
+    function renderTariffCompactBlock() {
+      const currKey = getCurrentYearMonthKey();
+      const currRate = getTariffForMonthKey(currKey);
+      const badge = document.getElementById("activeTariffSummaryBadge");
+      if (badge) badge.textContent = `Vigente (${formatMonthKeyEs(currKey)}): ${formatGs(currRate)}`;
+
+      const listEl = document.getElementById("tariffRulesCompactList");
+      if (!listEl) return;
+
+      const sorted = [...(state.tariffRules || [])].sort((a, b) => b.from.localeCompare(a.from));
+      listEl.innerHTML = sorted.map((r) => {
+        const realIdx = state.tariffRules.findIndex(item => item.from === r.from && Number(item.price) === Number(r.price));
+        return `
+          <div class="row-item" style="padding: 9px 0;">
+            <div>
+              <strong style="color:var(--yellow);">${formatGs(r.price)}</strong>
+              <span style="font-size:12px; color:var(--muted); margin-left:8px;">
+                A partir de <strong>${formatMonthKeyEs(r.from)}</strong>${r.reason ? ` • ${r.reason}` : ""}
+              </span>
+            </div>
+            ${sorted.length > 1 ? `
+              <button class="btn btn-sm btn-outline" onclick="removeTariffRule(${realIdx})">Quitar</button>
+            ` : `<span class="badge">Base</span>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function applyTariffFromPeriod() {
+      const fromKey = document.getElementById("tariffEffectiveFrom")?.value;
+      const price = parseInt(document.getElementById("tariffNewPrice")?.value, 10);
+      const reason = (document.getElementById("tariffReasonInput")?.value || "").trim();
+
+      if (!fromKey) return showToast("⚠️ Selecciona el mes en 'A partir de'");
+      if (isNaN(price) || price <= 0) return showToast("⚠️ Ingresa un precio válido");
+
+      const existingIdx = state.tariffRules.findIndex(r => r.from === fromKey);
+      const newRule = { from: fromKey, price, reason: reason || "Tarifa actualizada" };
+
+      if (existingIdx >= 0) {
+        state.tariffRules[existingIdx] = newRule;
+      } else {
+        state.tariffRules.push(newRule);
+      }
+      state.tariffRules.sort((a, b) => a.from.localeCompare(b.from));
+
+      document.getElementById("tariffNewPrice").value = "";
+      document.getElementById("tariffReasonInput").value = "";
+      renderTariffCompactBlock();
+      renderMemberFees();
+      showToast(`✅ Tarifa ${formatGs(price)} fijada a partir de ${formatMonthKeyEs(fromKey)}`);
+      await window.firebaseBridge.saveGymState({ tariffRules: state.tariffRules });
+    }
+
+    async function removeTariffRule(idx) {
+      if (state.tariffRules.length <= 1) return showToast("⚠️ Debe quedar al menos una tarifa base");
+      state.tariffRules.splice(idx, 1);
+      renderTariffCompactBlock();
+      renderMemberFees();
+      showToast("🗑️ Variación eliminada");
+      await window.firebaseBridge.saveGymState({ tariffRules: state.tariffRules });
+    }
+
+    /* CONTROL DE CUOTAS, FILTROS, ADELANTAR CUOTAS (CUANDO ESTÁ AL DÍA) Y VENCIMIENTO FIJO DÍA 07 */
+    function setFeeFilter(filterName) {
+      state.feeFilter = filterName;
+      ["all", "paid", "expiring", "pending", "suspended"].forEach(f => {
+        const btn = document.getElementById("filter-" + f);
+        if (btn) {
+          btn.classList.toggle("btn-yellow", f === filterName);
+          btn.classList.toggle("btn-outline", f !== filterName);
+        }
+      });
+      renderMemberFees();
+    }
+
+    function getMemberFeeCategory(u) {
+      if (u.suspended) return "suspended";
+      const daysLeft = getDaysUntil(u.feeDueDate);
+      if (u.feeStatus === "paid" && daysLeft !== null && daysLeft >= 0) {
+        return daysLeft <= 5 ? "expiring" : "paid";
+      }
+      return "pending";
+    }
+
+    function renderMemberFees() {
+      const list = document.getElementById("membersFeeList");
+      const membersOnly = state.users.filter(u => u.role === "member");
+      const filtered = membersOnly.filter(u => state.feeFilter === "all" || getMemberFeeCategory(u) === state.feeFilter);
+      const currKey = getCurrentYearMonthKey();
+      const currRate = getTariffForMonthKey(currKey);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p style="font-size:13px; color:var(--muted);">No hay socios en esta categoría.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(u => {
+        const cat = getMemberFeeCategory(u);
+        const daysLeft = getDaysUntil(u.feeDueDate);
+        const isUpToDate = cat === "paid" || cat === "expiring";
+
+        let statusBadge = `<span class="badge red">Pendiente / Vencida</span>`;
+        if (cat === "suspended") statusBadge = `<span class="badge">⛔ Suspendido</span>`;
+        else if (cat === "paid") statusBadge = `<span class="badge green">Al día (Vence ${formatDateEs(u.feeDueDate)})</span>`;
+        else if (cat === "expiring") statusBadge = `<span class="badge amber">Vence en ${daysLeft}d (${formatDateEs(u.feeDueDate)})</span>`;
+
+        return `
+          <div class="row-item">
+            <div>
+              <strong style="font-size:15px;">${u.fullName}</strong>
+              <span style="color: var(--yellow); font-size: 13px; font-weight: 800; margin-left: 6px;">@${u.nick}</span>
+              <div style="font-size:12px; color:var(--muted); margin-top: 2px;">
+                📧 ${u.email} • Tarifa ${formatMonthKeyEs(currKey)}: <strong>${formatGs(currRate)}</strong> • Vencimiento fijo: <strong>Día 07</strong>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${statusBadge}
+              ${!u.suspended ? `
+                ${isUpToDate ? `
+                  <button class="btn btn-sm btn-blue" onclick="openAdvanceFeeModal('${u.uid}')">⏩ Adelantar cuotas</button>
+                ` : `
+                  <button class="btn btn-sm btn-yellow" onclick="openCollectFeeModal('${u.uid}')">💵 Cobrar cuota</button>
+                  <button class="btn btn-sm btn-outline" onclick="sendFeeReminder('${u.uid}')">🔔 Recordatorio</button>
+                `}
+              ` : ""}
+              <button class="btn btn-sm ${u.suspended ? "btn-outline" : "btn-danger"}" onclick="toggleSuspendUser('${u.uid}')">
+                ${u.suspended ? "✓ Reactivar acceso" : "⛔ Suspender"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openCollectFeeModal(uid) {
+      const target = state.users.find(u => u.uid === uid);
+      if (!target) return;
+
+      const cat = getMemberFeeCategory(target);
+      if (cat === "paid" || cat === "expiring") {
+        showToast("ℹ️ Este socio ya está al día. Usa 'Adelantar cuotas'.");
+        return openAdvanceFeeModal(uid);
+      }
+
+      state.activeFeeMemberUid = uid;
+      document.getElementById("collectModalSubtitle").textContent = `Socio: ${target.fullName} (@${target.nick}) • Vencimiento fijo al día 07`;
+
+      const baseMonth = target.lastPaidMonthKey ? shiftMonthKey(target.lastPaidMonthKey, 1) : getCurrentYearMonthKey();
+      const selectEl = document.getElementById("collectTargetMonth");
+      const options = [];
+      for (let i = -1; i <= 3; i++) {
+        const mk = shiftMonthKey(baseMonth, i);
+        options.push(`<option value="${mk}" ${mk === baseMonth ? "selected" : ""}>${formatMonthKeyEs(mk)} (${formatGs(getTariffForMonthKey(mk))})</option>`);
+      }
+      selectEl.innerHTML = options.join("");
+
+      document.getElementById("collectBaseAmount").value = getTariffForMonthKey(baseMonth);
+      document.getElementById("collectDiscountAmount").value = 0;
+      document.getElementById("collectDiscountNote").value = "";
+      recalcNormalCollectModal();
+      document.getElementById("collectFeeModal").classList.remove("hidden");
+    }
+
+    function recalcNormalCollectModal() {
+      const mk = document.getElementById("collectTargetMonth").value;
+      const baseInput = document.getElementById("collectBaseAmount");
+      if (document.activeElement !== baseInput) {
+        baseInput.value = getTariffForMonthKey(mk);
+      }
+      const baseAmt = Math.max(0, parseInt(baseInput.value, 10) || 0);
+      const discAmt = Math.max(0, parseInt(document.getElementById("collectDiscountAmount").value, 10) || 0);
+      const finalAmt = Math.max(0, baseAmt - discAmt);
+
+      const nextDueIso = getFixedDueDateAfterPaidMonth(mk);
+      document.getElementById("collectNextDuePreview").value = formatDateEs(nextDueIso);
+      document.getElementById("collectFinalTotalText").textContent = formatGs(finalAmt);
+    }
+
+    function closeCollectFeeModal() {
+      document.getElementById("collectFeeModal").classList.add("hidden");
+      state.activeFeeMemberUid = null;
+    }
+
+    async function confirmNormalFeeCollection() {
+      const uid = state.activeFeeMemberUid;
+      const target = state.users.find(u => u.uid === uid);
+      if (!target) return;
+
+      const mk = document.getElementById("collectTargetMonth").value;
+      const baseAmt = Math.max(0, parseInt(document.getElementById("collectBaseAmount").value, 10) || 0);
+      const discAmt = Math.max(0, parseInt(document.getElementById("collectDiscountAmount").value, 10) || 0);
+      const discNote = document.getElementById("collectDiscountNote").value.trim();
+      const method = document.getElementById("collectPaymentMethod").value;
+      const finalAmt = Math.max(0, baseAmt - discAmt);
+      const nextDueIso = getFixedDueDateAfterPaidMonth(mk);
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      target.feeStatus = "paid";
+      target.feeDueDate = nextDueIso;
+      target.lastPaidMonthKey = mk;
+      target.feeReminder = "";
+
+      const extraInfo = [
+        discAmt > 0 ? `Desc. ${formatGs(discAmt)}` : "",
+        discNote ? `(${discNote})` : ""
+      ].filter(Boolean).join(" ");
+
+      const concept = `Cuota ${formatMonthKeyEs(mk)}: ${target.fullName} (@${target.nick})${extraInfo ? " — " + extraInfo : ""}`;
+
+      state.income += finalAmt;
+      state.transactions.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: todayIso,
+        type: "in",
+        category: "Cuota Mensual",
+        concept,
+        member: `@${target.nick}`,
+        discount: discAmt,
+        method,
+        amount: finalAmt
+      });
+
+      closeCollectFeeModal();
+      renderMemberFees();
+      renderCashflow();
+      showToast(`✅ Cobro de ${formatMonthKeyEs(mk)} registrado. Vence el ${formatDateEs(nextDueIso)}`);
+
+      await window.firebaseBridge.saveUserProgress(uid, {
+        feeStatus: "paid",
+        feeDueDate: nextDueIso,
+        lastPaidMonthKey: mk,
+        feeReminder: ""
+      });
+      await window.firebaseBridge.saveGymState({
+        income: state.income,
+        transactions: state.transactions
+      });
+    }
+
+    function openAdvanceFeeModal(uid) {
+      const target = state.users.find(u => u.uid === uid);
+      if (!target) return;
+
+      state.activeFeeMemberUid = uid;
+      document.getElementById("advanceModalSubtitle").textContent =
+        `${target.fullName} (@${target.nick}) está al día (Vence ${formatDateEs(target.feeDueDate)}). Elige los meses a adelantar:`;
+
+      const anchorPaidMonth = target.lastPaidMonthKey || getCurrentYearMonthKey();
+      const upcomingMonths = [];
+      for (let i = 1; i <= 8; i++) {
+        upcomingMonths.push(shiftMonthKey(anchorPaidMonth, i));
+      }
+
+      state.selectedAdvanceMonthKeys = [upcomingMonths[0]];
+      document.getElementById("advanceDiscountAmount").value = 0;
+      document.getElementById("advanceDiscountNote").value = "";
+
+      const chipsBox = document.getElementById("advanceMonthChips");
+      chipsBox.innerHTML = upcomingMonths.map(mk => {
+        const rate = getTariffForMonthKey(mk);
+        const sel = state.selectedAdvanceMonthKeys.includes(mk);
+        return `
+          <div class="month-chip ${sel ? "selected" : ""}" id="adv-chip-${mk}" onclick="toggleAdvanceMonthChip('${mk}')">
+            <strong>${formatMonthKeyEs(mk)}</strong>
+            <span>${formatGs(rate)}</span>
+          </div>
+        `;
+      }).join("");
+
+      recalcAdvanceModal();
+      document.getElementById("advanceFeeModal").classList.remove("hidden");
+    }
+
+    function toggleAdvanceMonthChip(mk) {
+      const idx = state.selectedAdvanceMonthKeys.indexOf(mk);
+      if (idx >= 0) {
+        state.selectedAdvanceMonthKeys.splice(idx, 1);
+      } else {
+        state.selectedAdvanceMonthKeys.push(mk);
+        state.selectedAdvanceMonthKeys.sort();
+      }
+      const el = document.getElementById(`adv-chip-${mk}`);
+      if (el) el.classList.toggle("selected", state.selectedAdvanceMonthKeys.includes(mk));
+      recalcAdvanceModal();
+    }
+
+    function recalcAdvanceModal() {
+      const subtotal = state.selectedAdvanceMonthKeys.reduce((acc, mk) => acc + getTariffForMonthKey(mk), 0);
+      const discAmt = Math.max(0, parseInt(document.getElementById("advanceDiscountAmount").value, 10) || 0);
+      const finalAmt = Math.max(0, subtotal - discAmt);
+
+      if (state.selectedAdvanceMonthKeys.length > 0) {
+        const lastKey = state.selectedAdvanceMonthKeys[state.selectedAdvanceMonthKeys.length - 1];
+        const newDueIso = getFixedDueDateAfterPaidMonth(lastKey);
+        document.getElementById("advanceNewDueText").textContent = `${formatDateEs(newDueIso)} (Día 07)`;
+      } else {
+        document.getElementById("advanceNewDueText").textContent = "Selecciona al menos 1 mes";
+      }
+      document.getElementById("advanceFinalTotalText").textContent = formatGs(finalAmt);
+    }
+
+    function closeAdvanceFeeModal() {
+      document.getElementById("advanceFeeModal").classList.add("hidden");
+      state.activeFeeMemberUid = null;
+      state.selectedAdvanceMonthKeys = [];
+    }
+
+    async function confirmAdvanceFeeCollection() {
+      const uid = state.activeFeeMemberUid;
+      const target = state.users.find(u => u.uid === uid);
+      if (!target) return;
+
+      if (state.selectedAdvanceMonthKeys.length === 0) {
+        return showToast("⚠️ Selecciona al menos un mes para adelantar");
+      }
+
+      const sortedMonths = [...state.selectedAdvanceMonthKeys].sort();
+      const subtotal = sortedMonths.reduce((acc, mk) => acc + getTariffForMonthKey(mk), 0);
+      const discAmt = Math.max(0, parseInt(document.getElementById("advanceDiscountAmount").value, 10) || 0);
+      const discNote = document.getElementById("advanceDiscountNote").value.trim();
+      const method = document.getElementById("advancePaymentMethod").value;
+      const finalAmt = Math.max(0, subtotal - discAmt);
+
+      const lastPaidKey = sortedMonths[sortedMonths.length - 1];
+      const newDueIso = getFixedDueDateAfterPaidMonth(lastPaidKey);
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const monthsLabel = sortedMonths.map(mk => formatMonthKeyEs(mk)).join(", ");
+      const extraInfo = [
+        discAmt > 0 ? `Desc. ${formatGs(discAmt)}` : "",
+        discNote ? `(${discNote})` : ""
+      ].filter(Boolean).join(" ");
+
+      const concept = `Adelanto cuota (${monthsLabel}): ${target.fullName} (@${target.nick})${extraInfo ? " — " + extraInfo : ""}`;
+
+      target.feeStatus = "paid";
+      target.feeDueDate = newDueIso;
+      target.lastPaidMonthKey = lastPaidKey;
+      target.feeReminder = "";
+
+      state.income += finalAmt;
+      state.transactions.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: todayIso,
+        type: "in",
+        category: "Adelanto de Cuota",
+        concept,
+        member: `@${target.nick}`,
+        discount: discAmt,
+        method,
+        amount: finalAmt
+      });
+
+      closeAdvanceFeeModal();
+      renderMemberFees();
+      renderCashflow();
+      showToast(`⏩ Adelanto registrado (${monthsLabel}). Vence el ${formatDateEs(newDueIso)}`);
+
+      await window.firebaseBridge.saveUserProgress(uid, {
+        feeStatus: "paid",
+        feeDueDate: newDueIso,
+        lastPaidMonthKey: lastPaidKey,
+        feeReminder: ""
+      });
+      await window.firebaseBridge.saveGymState({
+        income: state.income,
+        transactions: state.transactions
+      });
+    }
+
+    async function sendFeeReminder(uid) {
+      const target = state.users.find(u => u.uid === uid);
+      if (!target) return;
+      const msg = "Tu cuota ya está vencida (vencimiento fijo día 07), favor acercarse a recepción.";
+      target.feeReminder = msg;
+      await window.firebaseBridge.saveUserProgress(uid, { feeReminder: msg });
+      showToast(`🔔 Recordatorio enviado al portal de @${target.nick}`);
+    }
+
+    async function toggleSuspendUser(uid) {
+      const target = state.users.find(u => u.uid === uid);
+      if (!target || target.role === "superadmin") return;
+      const nextSuspended = !target.suspended;
+      target.suspended = nextSuspended;
+      renderMemberFees();
+      renderSuperAdminUsers();
+      showToast(nextSuspended ? `⛔ Acceso suspendido para @${target.nick}` : `✓ Acceso reactivado para @${target.nick}`);
+      await window.firebaseBridge.saveUserProgress(uid, { suspended: nextSuspended });
+    }
+
+    /* SUPER ADMIN USUARIOS */
+    function renderSuperAdminUsers() {
+      const list = document.getElementById("superAdminUsersList");
+      document.getElementById("totalUsersBadge").textContent = `${state.users.length} usuarios`;
+      list.innerHTML = state.users.map((u, idx) => {
+        const isSuper = u.role === "superadmin";
+        const isAdmin = u.role === "admin";
+        const badgeHtml = isSuper
+          ? `<span class="badge purple">👑 Super Admin</span>`
+          : isAdmin
+            ? `<span class="badge">🛡️ Admin / Profe</span>`
+            : `<span class="badge green">🏋️ Socio</span>`;
+        return `
+          <div class="row-item">
+            <div>
+              <strong style="font-size: 15px;">${u.fullName}</strong>
+              <span style="color: var(--yellow); font-weight: 800; font-size: 13px; margin-left: 6px;">@${u.nick}</span>
+              ${u.suspended ? `<span class="badge red" style="margin-left:6px;">Suspendido</span>` : ""}
+              <div style="font-size: 12px; color: var(--muted);">📧 ${u.email}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              ${badgeHtml}
+              ${!isSuper ? `
+                <button class="btn btn-sm ${isAdmin ? "btn-outline" : "btn-yellow"}" onclick="toggleAdminRole(${idx})">
+                  ${isAdmin ? "Quitar Admin" : "⬆️ Hacer Admin"}
+                </button>
+                <button class="btn btn-sm ${u.suspended ? "btn-outline" : "btn-danger"}" onclick="toggleSuspendUser('${u.uid}')">
+                  ${u.suspended ? "Reactivar" : "Suspender"}
+                </button>
+              ` : `<small style="color:var(--muted);">Control total</small>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleAdminRole(idx) {
+      const target = state.users[idx];
+      if (target.role === "superadmin") return;
+      const nextRole = target.role === "admin" ? "member" : "admin";
+      await window.firebaseBridge.setRole(target, nextRole);
+      renderSuperAdminUsers();
+      showToast(nextRole === "admin" ? `🛡️ @${target.nick} ahora es Admin` : `👤 @${target.nick} volvió a Socio`);
+    }
+
+    function renderNotices() {
+      document.getElementById("noticesList").innerHTML = state.notices.map(n => `
+        <div class="row-item" style="flex-direction:column; align-items:flex-start; gap:6px;">
+          <strong style="font-size:15px; color:var(--yellow);">${n.title}</strong>
+          <span style="font-size:13px; color:var(--muted); line-height:1.45;">${n.body}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderWod() {
+      const doneCount = state.wod.filter(w => w.done).length;
+      document.getElementById("wodProgress").textContent = `${doneCount}/${state.wod.length} Completados`;
+      document.getElementById("wodList").innerHTML = state.wod.map((w, i) => `
+        <div class="wod-item ${w.done ? "done" : ""}">
+          <div class="wod-top">
+            <div>
+              <div class="wod-name">${w.name}</div>
+              <div class="wod-meta">${w.sets}</div>
+            </div>
+            <button class="btn btn-sm ${w.done ? "btn-yellow" : "btn-outline"}" onclick="toggleWod(${i})">
+              ${w.done ? "✓ Completado" : "Marcar Listo"}
+            </button>
+          </div>
+          <div class="wod-tip">💡 ${w.tip}</div>
+          <div class="wod-controls">
+            <span style="font-size:12px; color:var(--muted);">Carga / Marca:</span>
+            <input type="text" value="${w.weight || ""}" onchange="updateWodWeight(${i}, this.value)" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function toggleWod(i) {
+      state.wod[i].done = !state.wod[i].done;
+      renderWod();
+      if (state.wod.every(w => w.done)) showToast("🔥 ¡WOD Completado!");
+      await window.firebaseBridge.saveGymState({ wod: state.wod });
+    }
+
+    async function updateWodWeight(i, val) {
+      state.wod[i].weight = val;
+      await window.firebaseBridge.saveGymState({ wod: state.wod });
+    }
+
+    function uploadPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById("avatarImg");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        document.getElementById("avatarInitials").classList.add("hidden");
+        showToast("📷 Foto de perfil actualizada");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderFiveFive() {
+      const completed = state.weekDays.filter(d => d.status !== "pending").length;
+      document.getElementById("fiveFiveBadge").textContent = `${completed}/5 Días`;
+      document.getElementById("daysGrid").innerHTML = state.weekDays.map(d => {
+        const cls = d.status === "attended" ? "attended" : d.status === "holiday" ? "holiday" : "";
+        const icon = d.status === "attended" ? "✓" : d.status === "holiday" ? "★" : "•";
+        return `<div class="day-circle ${cls}"><span>${d.day}</span><strong>${icon}</strong></div>`;
+      }).join("");
+      const totalMonth = state.attendedDates.length + state.holidayDates.length;
+      document.getElementById("monthlyCountBadge").textContent = `${totalMonth} días`;
+      renderRanking();
+    }
+
+    async function toggleHolidayBonus() {
+      if (state.currentUser?.role !== "admin" && state.currentUser?.role !== "superadmin") return;
+      const holIdx = state.weekDays.findIndex(d => d.status === "holiday");
+      if (holIdx !== -1) {
+        state.weekDays[holIdx].status = "pending";
+        state.holidayDates = [];
+        showToast("Feriado bonificado removido");
+      } else {
+        const pendingIdx = state.weekDays.findIndex(d => d.status === "pending");
+        const target = pendingIdx !== -1 ? pendingIdx : 4;
+        state.weekDays[target].status = "holiday";
+        const dayNum = new Date().getDate();
+        state.holidayDates = [dayNum];
+        showToast("★ Feriado bonificado aplicado al 5/5");
+      }
+      renderFiveFive();
+      renderCalendar();
+      if (state.currentUser?.uid) {
+        await window.firebaseBridge.saveUserProgress(state.currentUser.uid, {
+          weekDays: state.weekDays,
+          holidayDates: state.holidayDates
+        });
+      }
+    }
+
+    function renderCalendar() {
+      let html = "";
+      for (let d = 1; d <= 31; d++) {
+        const isOk = state.attendedDates.includes(d);
+        const isHol = state.holidayDates.includes(d);
+        html += `<div class="cal-day ${isOk ? "ok" : isHol ? "hol" : ""}">${d}</div>`;
+      }
+      document.getElementById("monthlyCalendar").innerHTML = html;
+    }
+
+    /* FLUJO DE CAJA + REPORTE TIPO TORTA CON TOTAL */
+    const PIE_COLORS = ["#22c55e", "#38bdf8", "#facc15", "#ef4444", "#f97316", "#a855f7", "#94a3b8"];
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function createDonutSlicePath(cx, cy, outerR, innerR, startAngle, endAngle) {
+      const sweep = Math.min(359.999, Math.max(0, endAngle - startAngle));
+      const p1 = polarToCartesian(cx, cy, outerR, startAngle);
+      const p2 = polarToCartesian(cx, cy, outerR, startAngle + sweep);
+      const p3 = polarToCartesian(cx, cy, innerR, startAngle + sweep);
+      const p4 = polarToCartesian(cx, cy, innerR, startAngle);
+      const largeArc = sweep > 180 ? 1 : 0;
+
+      return [
+        `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+        `A ${outerR} ${outerR} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+        `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+        `A ${innerR} ${innerR} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+        "Z"
+      ].join(" ");
+    }
+
+    function renderCashflow() {
+      const fallbackDate = new Date().toISOString().slice(0, 10);
+      const normTxs = state.transactions.map(t => {
+        const dateStr = t.date || fallbackDate;
+        const isAdvance = (t.category === "Adelanto de Cuota") || /adelanto/i.test(t.concept || "");
+        const category = t.category || (t.type === "in" ? (isAdvance ? "Adelanto de Cuota" : "Cuota Mensual") : "Otros");
+        return {
+          ...t,
+          date: dateStr,
+          monthKey: dateStr.slice(0, 7),
+          category,
+          amount: Number(t.amount || 0)
+        };
+      });
+
+      const monthSelect = document.getElementById("pieMonthFilter");
+      if (monthSelect) {
+        const prevMonth = monthSelect.value || "all";
+        const currKey = getCurrentYearMonthKey();
+        const keysSet = new Set([currKey]);
+        normTxs.forEach(t => { if (t.monthKey) keysSet.add(t.monthKey); });
+        const sortedKeys = Array.from(keysSet).sort().reverse();
+        monthSelect.innerHTML =
+          `<option value="all">Todos los meses</option>` +
+          sortedKeys.map(k => `<option value="${k}">${formatMonthKeyEs(k)}</option>`).join("");
+        monthSelect.value = Array.from(monthSelect.options).some(o => o.value === prevMonth) ? prevMonth : "all";
+      }
+
+      const selectedMonth = monthSelect?.value || "all";
+      const pieMode = document.getElementById("pieModeSelect")?.value || "all";
+      const monthTxs = selectedMonth === "all" ? normTxs : normTxs.filter(t => t.monthKey === selectedMonth);
+
+      const totIn = monthTxs.filter(t => t.type === "in").reduce((s, t) => s + t.amount, 0);
+      const totOut = monthTxs.filter(t => t.type === "out").reduce((s, t) => s + t.amount, 0);
+      const totAdv = monthTxs.filter(t => t.type === "in" && t.category === "Adelanto de Cuota").reduce((s, t) => s + t.amount, 0);
+      const netBalance = totIn - totOut;
+
+      document.getElementById("kpiBalance").textContent = formatGs(netBalance);
+      document.getElementById("kpiIncome").textContent = formatGs(totIn);
+      document.getElementById("kpiExpense").textContent = formatGs(totOut);
+      document.getElementById("kpiAdvances").textContent = formatGs(totAdv);
+
+      const sliceTxs = monthTxs.filter(t => pieMode === "all" || t.type === pieMode);
+      const groupedMap = {};
+      sliceTxs.forEach(t => {
+        const label = pieMode === "all"
+          ? `${t.type === "in" ? "Ingreso" : "Egreso"} · ${t.category}`
+          : t.category;
+        groupedMap[label] = (groupedMap[label] || 0) + t.amount;
+      });
+
+      const items = Object.entries(groupedMap)
+        .map(([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      const totalPie = items.reduce((s, it) => s + it.value, 0);
+      const svg = document.getElementById("cashPieSvg");
+      const legend = document.getElementById("cashPieLegend");
+      const centerLabel = document.getElementById("pieCenterLabel");
+      const centerTotal = document.getElementById("pieCenterTotal");
+      const grandTotalEl = document.getElementById("pieReportGrandTotal");
+
+      if (pieMode === "all") {
+        centerLabel.textContent = "Balance Neto";
+        centerTotal.textContent = formatGs(netBalance);
+        centerTotal.style.color = netBalance >= 0 ? "var(--yellow)" : "var(--red)";
+      } else if (pieMode === "in") {
+        centerLabel.textContent = "Total Ingresos";
+        centerTotal.textContent = formatGs(totIn);
+        centerTotal.style.color = "var(--green)";
+      } else {
+        centerLabel.textContent = "Total Egresos";
+        centerTotal.textContent = formatGs(totOut);
+        centerTotal.style.color = "var(--red)";
+      }
+
+      grandTotalEl.textContent = pieMode === "all"
+        ? `${formatGs(netBalance)} (Ing. ${formatGs(totIn)} / Egr. ${formatGs(totOut)})`
+        : formatGs(totalPie);
+
+      if (!svg || !legend) return;
+
+      if (items.length === 0 || totalPie <= 0) {
+        svg.innerHTML = `<circle cx="110" cy="110" r="82" fill="none" stroke="#27272a" stroke-width="34" />`;
+        legend.innerHTML = `<p style="font-size:13px; color:var(--muted);">Aún no hay movimientos registrados en este período para graficar.</p>`;
+        return;
+      }
+
+      let currentAngle = 0;
+      svg.innerHTML = items.map((it, idx) => {
+        const pct = (it.value / totalPie) * 100;
+        const sweep = (it.value / totalPie) * 360;
+        const color = PIE_COLORS[idx % PIE_COLORS.length];
+        const path = createDonutSlicePath(110, 110, 98, 62, currentAngle, currentAngle + sweep);
+        currentAngle += sweep;
+        return `<path d="${path}" fill="${color}" stroke="#121215" stroke-width="2"><title>${it.label}: ${formatGs(it.value)} (${pct.toFixed(1)}%)</title></path>`;
+      }).join("");
+
+      legend.innerHTML = items.map((it, idx) => {
+        const pct = ((it.value / totalPie) * 100).toFixed(1);
+        const color = PIE_COLORS[idx % PIE_COLORS.length];
+        return `
+          <div class="legend-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="legend-dot" style="background:${color};"></span>
+              <span style="font-size:13px; font-weight:700;">${it.label}</span>
+            </div>
+            <div style="text-align:right;">
+              <strong style="font-size:13px;">${formatGs(it.value)}</strong>
+              <span style="font-size:11px; color:var(--muted); margin-left:6px;">${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addTransaction() {
+      const type = document.getElementById("txType").value;
+      const method = document.getElementById("txMethod").value;
+      const category = document.getElementById("txCategory").value;
+      const date = document.getElementById("txDate").value || new Date().toISOString().slice(0, 10);
+      const concept = document.getElementById("txConcept").value.trim();
+      const amount = parseInt(document.getElementById("txAmount").value, 10);
+      if (!concept || !amount || amount <= 0) return showToast("⚠️ Completa concepto y monto");
+
+      if (type === "in") state.income += amount; else state.expense += amount;
+      state.transactions.unshift({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        type,
+        category,
+        concept,
+        method,
+        amount
+      });
+
+      document.getElementById("txConcept").value = "";
+      document.getElementById("txAmount").value = "";
+      renderCashflow();
+      showToast("💰 Movimiento guardado");
+      await window.firebaseBridge.saveGymState({
+        income: state.income,
+        expense: state.expense,
+        transactions: state.transactions
+      });
+    }
+
+    async function publishNotice() {
+      const title = document.getElementById("newNoticeTitle").value.trim();
+      const body = document.getElementById("newNoticeBody").value.trim();
+      if (!title || !body) return showToast("⚠️ Completa título y mensaje");
+      state.notices.unshift({ title, body });
+      document.getElementById("newNoticeTitle").value = "";
+      document.getElementById("newNoticeBody").value = "";
+      renderNotices();
+      showToast("📢 Aviso publicado");
+      await window.firebaseBridge.saveGymState({ notices: state.notices });
+    }
+
+    async function addWodExercise() {
+      const name = document.getElementById("newWodName").value.trim();
+      const sets = document.getElementById("newWodSets").value.trim();
+      if (!name || !sets) return showToast("⚠️ Completa ejercicio y series");
+      state.wod.push({ name, sets, tip: "Mantén buena postura y control respiratorio.", weight: "", done: false });
+      document.getElementById("newWodName").value = "";
+      document.getElementById("newWodSets").value = "";
+      renderWod();
+      showToast("🏋️ Ejercicio agregado al WOD");
+      await window.firebaseBridge.saveGymState({ wod: state.wod });
+    }
+
+    function renderAll() {
+      renderSlots();
+      renderNotices();
+      renderWod();
+      renderFiveFive();
+      renderCalendar();
+      renderTariffCompactBlock();
+      renderCashflow();
+      renderMemberFees();
+      renderValidations();
+      renderSuperAdminUsers();
+      renderPlaylist();
+      renderBurpeeMeter();
+    }
+  </script>
+</body>
+</html>
